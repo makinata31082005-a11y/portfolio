@@ -696,8 +696,8 @@ blockquote::after{left:28px;top:28px;bottom:28px}
     var cur=-1;chs.forEach(function(c,i){if(c.getBoundingClientRect().top<vh*.4)cur=i});
     links.forEach(function(a,i){a.setAttribute('aria-current',String(i===cur))});
     if(reduce)return;
-    // шторки фото: открываются вместе с прокруткой; снимок раскрыт целиком, когда его центр примерно в середине экрана
-    ph.forEach(function(el){var r=el.getBoundingClientRect(),t1=Math.max(vh*.5-r.height/2,vh*.08),p=(vh-r.top)/(vh-t1);el.style.setProperty('--p',p<0?0:p>1?1:p.toFixed(3))});
+    // шторки фото: открываются вместе с прокруткой; снимок раскрыт целиком, когда его центр на высоте ~72% экрана (ниже середины)
+    ph.forEach(function(el){var r=el.getBoundingClientRect(),t1=Math.max(vh*.72-r.height/2,vh*.08),p=(vh-r.top)/(vh-t1);el.style.setProperty('--p',p<0?0:p>1?1:p.toFixed(3))});
     // финал: лист стоит, вода поднимается и накрывает его, затем по центру проступает фраза и подсказка «читать дальше»
     var r=fin.getBoundingClientRect();finT=Math.max(0,Math.min(1,(vh-r.top)/fin.offsetHeight));
     flood.classList.toggle('on',finP>0&&r.bottom>0);

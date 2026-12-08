@@ -696,8 +696,8 @@ blockquote::after{left:28px;top:28px;bottom:28px}
     var cur=-1;chs.forEach(function(c,i){if(c.getBoundingClientRect().top<vh*.4)cur=i});
     links.forEach(function(a,i){a.setAttribute('aria-current',String(i===cur))});
     if(reduce)return;
-    // шторки фото: открываются вместе с прокруткой; снимок раскрыт целиком, когда он весь в экране
-    ph.forEach(function(el){var r=el.getBoundingClientRect(),p=(vh-r.top)/(vh*.15);el.style.setProperty('--p',p<0?0:p>1?1:p.toFixed(3))});
+    // шторки фото: открываются вместе с прокруткой; снимок раскрыт целиком, когда его центр примерно в середине экрана
+    ph.forEach(function(el){var r=el.getBoundingClientRect(),t1=Math.max(vh*.5-r.height/2,vh*.08),p=(vh-r.top)/(vh-t1);el.style.setProperty('--p',p<0?0:p>1?1:p.toFixed(3))});
     // финал: лист стоит, вода поднимается и накрывает его, затем по центру проступает фраза и подсказка «читать дальше»
     var r=fin.getBoundingClientRect();finT=Math.max(0,Math.min(1,(vh-r.top)/fin.offsetHeight));
     flood.classList.toggle('on',finP>0&&r.bottom>0);
@@ -714,7 +714,9 @@ blockquote::after{left:28px;top:28px;bottom:28px}
         (function f(now){var k=Math.max(0,Math.min(1,(now-t0)/dur)),q=1-Math.pow(1-k,4);n.textContent=(to*q).toFixed(dec).replace('.',',');if(k<1)requestAnimationFrame(f)})(t0);n.textContent=(0).toFixed(dec).replace('.',',')})}
       else T.classList.add('open');
       io.unobserve(e.target)}})},{rootMargin:'0px 0px -25% 0px'});
-    $('.radar,.vs,.fsum').forEach(function(el){io.observe(el)});
+    $('.vs,.fsum').forEach(function(el){io.observe(el)});
+    var ior=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('open');ior.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});
+    $('.radar').forEach(function(el){ior.observe(el)});
     // цифры: линии прорисовываются, числа отсчитываются от нуля, каждый раз при входе в экран
     var facts=document.querySelector('.facts'),nums=$('.fact .n');
     function count(){nums.forEach(function(n,i){var to=+n.dataset.to,t0=performance.now()+i*150,dur=1600;

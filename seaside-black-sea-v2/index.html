@@ -208,22 +208,12 @@ blockquote footer b{font-weight:600;color:#ecece8}
    Двигается только transform, подъём привязан к прокрутке. */
 .flood{position:fixed;inset:0;z-index:15;pointer-events:none;overflow:hidden;visibility:hidden}
 .flood.on{visibility:visible}
-.water{position:absolute;left:0;right:0;top:0;height:calc(100% + 720px);transform:translate3d(0,var(--wy,100vh),0);will-change:transform}
-/* край воды: спокойное покачивание, как волны на первом экране, без бегущей ленты */
-.water .edge{position:absolute;left:-6%;top:0;width:112%;height:130px;background:url(img/sea-edge.png) repeat-x 0 0/2240px 130px;animation:wx 6s ease-in-out infinite alternate;--x:3%}
-.water .body{position:absolute;left:0;right:0;top:60px;bottom:0;background:var(--sea);overflow:hidden}
-.water .body img{position:absolute;max-width:none;height:auto}
-/* три белые волны в тех же пропорциях, что на первом экране */
-.water .h3{left:-1.6%;top:0;width:125%;animation:wx 4s ease-in-out infinite alternate;--x:-2.67%}
-.water .h2{left:-13.3%;top:3.5vw;width:137.5%;animation:wx 4s ease-in-out infinite alternate;--x:2.42%}
-.water .h1{left:-13.3%;top:10vw;width:126.7%;animation:wx 4s cubic-bezier(.42,0,.58,1) infinite alternate;--x:-2.63%}
-/* второй ряд тех же волн ниже, со сдвигом, чтобы прожилки шли глубже в воду и не повторялись один в один */
-.water .h3.b{left:-14%;top:16vw;--x:2.67%}
-.water .h2.b{left:-4%;top:21vw;--x:-2.42%}
-.water .h1.b{left:-20%;top:27vw;--x:2.63%}
-@media (max-width:900px){.water .h3{width:960px;left:-120px}.water .h2{width:1060px;left:-300px;top:34px}.water .h1{width:980px;left:-220px;top:92px}
-  .water .h3.b{left:-360px;top:150px}.water .h2.b{left:-80px;top:196px}.water .h1.b{left:-420px;top:250px}}
-.final{position:relative;z-index:16;height:200vh}
+/* финал «руки»: из нижних углов появляются две руки ладонями к нам (левая как в PNG Натали, правая зеркальная),
+   тянутся к центру и растут, пока экран не станет чёрным только от них. Рука векторная, поэтому не пикселит при увеличении */
+.flood .hand{position:absolute;left:0;top:0;height:92vh;width:auto;max-width:none;transform-origin:0 0}
+.js-words .final .end p{opacity:1;transform:none;filter:none}
+.final .end p span{display:inline-block}
+.final{position:relative;z-index:16;height:240vh}
 .final .pin{position:sticky;top:0;height:100vh;height:100svh}
 .final .end{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 var(--gut)}
 /* фраза финала самым крупным текстовым кеглем сайта: как заголовки глав h2 (28–42 px, на телефоне 28 px) */
@@ -621,17 +611,8 @@ blockquote::after{left:28px;top:28px;bottom:28px}
 </footer>
 
 <div class="flood" aria-hidden="true">
-      <div class="water">
-        <div class="edge"></div>
-        <div class="body">
-          <img class="h3" src="img/h-w3.webp" width="1500" height="77" alt="">
-          <img class="h2" src="img/h-w2.webp" width="1650" height="86" alt="">
-          <img class="h1" src="img/h-w1.webp" width="1520" height="55" alt="">
-          <img class="h3 b" src="img/h-w3.webp" width="1500" height="77" alt="">
-          <img class="h2 b" src="img/h-w2.webp" width="1650" height="86" alt="">
-          <img class="h1 b" src="img/h-w1.webp" width="1520" height="55" alt="">
-        </div>
-      </div>
+  <img class="hand l" src="img/hand.svg" width="343" height="431" alt="">
+  <img class="hand r" src="img/hand.svg" width="343" height="431" alt="">
 </div>
 
 <dialog class="lb" aria-label="Фото на весь экран">
@@ -682,8 +663,7 @@ blockquote::after{left:28px;top:28px;bottom:28px}
   var finT=0,finP=0,finRaf=0;
   function sm(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
   function finStep(){finRaf=0;finP+=(finT-finP)*.16;if(Math.abs(finT-finP)<.0005)finP=finT;
-    var vh=innerHeight,w=sm(finP/.46),q=sm((finP-.34)/.12),m=sm((finP-.48)/.08);
-    flood.style.setProperty('--wy',(vh-w*(vh+720)).toFixed(1)+'px');
+    var vh=innerHeight,w=sm(finP/.30),q=sm((finP-.42)/.12),m=sm((finP-.55)/.08);window.__finP=finP;
     flood.classList.toggle('on',finP>0&&fin.getBoundingClientRect().bottom>0);
     pin.style.setProperty('--q',q.toFixed(3));pin.style.setProperty('--m',m.toFixed(3));
     if(finP!==finT)finRaf=requestAnimationFrame(finStep)}
@@ -741,6 +721,33 @@ blockquote::after{left:28px;top:28px;bottom:28px}
   });
   function ready(){if(parent!==window)parent.postMessage({ready:true},'*')}
   if(document.readyState==='complete')setTimeout(ready,100);else addEventListener('load',function(){setTimeout(ready,100)});
+})();
+</script>
+<script>
+/* финал: руки закрывают глаза, потом фраза проявляется по словам */
+(function(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var flood=document.querySelector('.flood');if(!flood)return;
+  var hl=flood.querySelector('.hand.l'),hr=flood.querySelector('.hand.r'),PX=.5,PY=.42;
+  function place(img,x,y,rot,s,mir){var w=img.offsetWidth,h=img.offsetHeight,ox=w*PX,oy=h*PY;
+    img.style.transformOrigin=ox+'px '+oy+'px';
+    img.style.transform='translate('+(x-ox).toFixed(1)+'px,'+(y-oy).toFixed(1)+'px) rotate('+rot.toFixed(2)+'deg) scale('+(mir?-s:s).toFixed(3)+','+s.toFixed(3)+')'}
+  function cl(x){return Math.max(0,Math.min(1,x))}
+  function sm(x){x=cl(x);return x*x*(3-2*x)}
+  var ph=document.querySelector('.final .end p'),W=[];
+  if(ph){var txt=ph.textContent.trim().split(/\s+/);ph.textContent='';
+    txt.forEach(function(w,i){var sp=document.createElement('span');sp.textContent=w;ph.appendChild(sp);if(i<txt.length-1)ph.appendChild(document.createTextNode(' '));W.push(sp)});
+    document.documentElement.classList.add('js-words')}
+  function loop(){
+    var P=window.__finP||0;
+    var Wd=innerWidth,H=innerHeight,a=sm(P/.18),g=sm((P-.08)/.24);
+    var x=.02*Wd+a*.26*Wd,y=1.35*H-a*.8*H,s=.85+a*.3+g*g*16;
+    place(hl,x,y,(1-a)*-10,s,false);place(hr,Wd-x,y,(1-a)*10,s,true);
+    if(W.length){var wv=sm((P-.37)/.16),N=W.length;
+      for(var j=0;j<N;j++){var kk=cl((wv*(N+4)-j)/4);W[j].style.opacity=kk.toFixed(3);W[j].style.transform='translateY('+((1-kk)*12).toFixed(1)+'px)'}}
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
 })();
 </script>
 </body>

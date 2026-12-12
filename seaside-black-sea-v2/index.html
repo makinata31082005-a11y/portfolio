@@ -767,23 +767,27 @@ blockquote::after{left:28px;top:28px;bottom:28px}
 })();
 </script>
 <script>
-/* хроника под радаром: линия рисуется от точки к точке вместе с прокруткой */
+/* хроника под радаром: когда блок появляется на экране, линия сама рисуется от точки к точке, даты проявляются по очереди */
 (function(){
   var ol=document.querySelector('.days');if(!ol)return;
   var li=[].slice.call(ol.children),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(reduce){li.forEach(function(e){e.classList.add('on')});return}
-  var len=0,stops=[];
+  if(reduce||!('IntersectionObserver' in window)){li.forEach(function(e){e.classList.add('on')});return}
+  var stops=[],len=0,done=false;
   function measure(){var top=ol.getBoundingClientRect().top;
     stops=li.map(function(e){return e.getBoundingClientRect().top-top+11});
     len=stops[stops.length-1]-stops[0];ol.style.setProperty('--len',len+'px')}
-  function upd(){var r=ol.getBoundingClientRect(),vh=innerHeight,
-      // линия начинается, когда первая дата на 80% высоты экрана, и доходит до последней точки, когда та на 55%
-      p=(vh*.8-(r.top+stops[0]))/(len+vh*.25);p=Math.max(0,Math.min(1,p));
-    ol.style.setProperty('--tl',p.toFixed(4));
-    var y=p*len;li.forEach(function(e,i){e.classList.toggle('on',y>=stops[i]-stops[0]-1&&p>0)})}
-  var t=0;function req(){if(!t){t=1;requestAnimationFrame(function(){t=0;upd()})}}
-  measure();ol.style.setProperty('--tl',0);upd();
-  addEventListener('scroll',req,{passive:true});addEventListener('resize',function(){measure();req()});addEventListener('load',function(){measure();req()});
+  measure();ol.style.setProperty('--tl',0);
+  addEventListener('resize',measure);addEventListener('load',measure);
+  function play(){done=true;var t0=performance.now(),D=900,P=350,N=li.length;
+    // первая точка, затем линия идёт до следующей (0,9 с), пауза на точке (0,35 с), и так до последней
+    li[0].classList.add('on');
+    (function f(now){var t=Math.max(0,now-t0-P),seg=D+P,i=Math.floor(t/seg),k=Math.min(1,(t-i*seg)/D);
+      if(i>=N-1){ol.style.setProperty('--tl',1);li[N-1].classList.add('on');return}
+      var e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,y=stops[i]-stops[0]+e*(stops[i+1]-stops[i]);
+      ol.style.setProperty('--tl',(y/len).toFixed(4));
+      if(k>=1)li[i+1].classList.add('on');
+      requestAnimationFrame(f)})(t0)}
+  new IntersectionObserver(function(es,o){es.forEach(function(e){if(e.isIntersecting&&!done){o.disconnect();play()}})},{rootMargin:'0px 0px -20% 0px'}).observe(ol);
 })();
 </script>
 </body>

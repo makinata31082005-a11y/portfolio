@@ -215,7 +215,8 @@ blockquote footer b{font-weight:600;color:#ecece8}
 .flood.on{visibility:visible}
 /* финал «руки»: из нижних углов появляются две руки ладонями к нам (левая как в PNG Натали, правая зеркальная),
    тянутся к центру и растут, пока экран не станет чёрным только от них. Руки растровые (img/hand-l.webp, hand-r.webp) без белой обводки, растут через transform и на пике сменяются чёрным слоем, поэтому не лагают */
-.flood .hand{position:absolute;left:0;top:0;height:92vh;width:auto;max-width:none;transform-origin:0 0;will-change:transform;backface-visibility:hidden}
+/* высота руки: 92% экрана, но на узком экране не шире 40% ширины, чтобы обе ладони целиком помещались рядом */
+.flood .hand{position:absolute;left:0;top:0;height:min(92vh,70vw);width:auto;max-width:none;transform-origin:0 0;will-change:transform;backface-visibility:hidden}
 /* когда руки уже закрыли экран, их сменяет ровный чёрный слой: дальше руки не растут, и браузеру не нужно перерисовывать огромную картинку */
 .flood .cover{position:absolute;inset:0;background:#000;opacity:0;will-change:opacity}
 .js-words .final .end p{opacity:1;transform:none;filter:none}
@@ -752,9 +753,11 @@ blockquote::after{left:28px;top:28px;bottom:28px}
   function loop(){
     var P=window.__finP||0;
     if(P!==last&&flood.classList.contains('on')||last<0){last=P;
-      // руки поднимаются из углов (0–22% финала), потом медленно растут к центру (12–48%), чёрный слой закрывает экран (34–44%)
-      var Wd=innerWidth,H=innerHeight,a=sm(P/.22),g=sm((P-.12)/.36),c=sm((P-.34)/.10);
-      var x=.02*Wd+a*.26*Wd,y=1.35*H-a*.8*H,s=.85+a*.3+g*g*6;
+      // руки поднимаются из углов (0–22% финала), ладони стоят рядом, не заходя друг на друга, потом медленно растут к центру (16–48%), чёрный слой закрывает экран (34–44%)
+      var Wd=innerWidth,H=innerHeight,a=sm(P/.22),g=sm((P-.16)/.32),c=sm((P-.34)/.10);
+      var s=.85+a*.3+g*g*6,y0=H+HH*PY*.85+20,y1=Math.max(.55*H,H+24-HH*(1-PY)*1.15),
+        x1=Math.min(.28*Wd,Wd/2-HW*.5*1.15-4),x=.02*Wd+a*(x1-.02*Wd),y=y0+(y1-y0)*a;
+      // запястье всегда уходит за нижний край экрана, на телефоне ладони поднимаются выше
       if(c<1){place(hl,x,y,(1-a)*-10,s);place(hr,Wd-x,y,(1-a)*10,s);hl.style.visibility=hr.style.visibility=''}
       else hl.style.visibility=hr.style.visibility='hidden';
       cv.style.opacity=c.toFixed(3);

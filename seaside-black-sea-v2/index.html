@@ -126,7 +126,12 @@ blockquote footer b{font-weight:600;color:#ecece8}
 .js .radar.open::before{transform:translateY(101%)}
 .js .radar.open::after{opacity:1;animation:scan 2.2s cubic-bezier(.45,0,.2,1),scan 3.4s linear 2.2s infinite}
 @keyframes scan{0%{top:0;opacity:1}90%{opacity:1}100%{top:100%;opacity:0}}
-.days{list-style:none;margin:28px 0 0;padding:0;border-left:1px solid var(--ink)}
+.days{position:relative;list-style:none;margin:28px 0 0;padding:0}
+/* линия хроники: на прокрутке рисуется от точки к точке, точки и даты проявляются, когда линия до них доходит */
+.days::before{content:"";position:absolute;left:-1px;top:11px;width:1px;height:var(--len,100%);background:var(--ink);transform-origin:0 0;transform:scaleY(var(--tl,1))}
+.js .days li::before{transform:scale(var(--on,0));transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.js .days li{opacity:calc(.28 + var(--on,0) * .72);transition:opacity .45s ease}
+.js .days li.on{--on:1}
 .days li{position:relative;padding:0 0 20px 22px;font-size:15px;line-height:1.45}
 .days li:last-child{padding-bottom:0}
 .days li::before{content:"";position:absolute;left:-5px;top:7px;width:9px;height:9px;border-radius:50%;background:var(--ink)}
@@ -209,11 +214,13 @@ blockquote footer b{font-weight:600;color:#ecece8}
 .flood{position:fixed;inset:0;z-index:15;pointer-events:none;overflow:hidden;visibility:hidden}
 .flood.on{visibility:visible}
 /* финал «руки»: из нижних углов появляются две руки ладонями к нам (левая как в PNG Натали, правая зеркальная),
-   тянутся к центру и растут, пока экран не станет чёрным только от них. Рука векторная, поэтому не пикселит при увеличении */
-.flood .hand{position:absolute;left:0;top:0;height:92vh;width:auto;max-width:none;transform-origin:0 0}
+   тянутся к центру и растут, пока экран не станет чёрным только от них. Руки растровые (img/hand-l.webp, hand-r.webp) без белой обводки, растут через transform и на пике сменяются чёрным слоем, поэтому не лагают */
+.flood .hand{position:absolute;left:0;top:0;height:92vh;width:auto;max-width:none;transform-origin:0 0;will-change:transform;backface-visibility:hidden}
+/* когда руки уже закрыли экран, их сменяет ровный чёрный слой: дальше руки не растут, и браузеру не нужно перерисовывать огромную картинку */
+.flood .cover{position:absolute;inset:0;background:#000;opacity:0;will-change:opacity}
 .js-words .final .end p{opacity:1;transform:none;filter:none}
 .final .end p span{display:inline-block}
-.final{position:relative;z-index:16;height:240vh}
+.final{position:relative;z-index:16;height:400vh}
 .final .pin{position:sticky;top:0;height:100vh;height:100svh}
 .final .end{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 var(--gut)}
 /* фраза финала самым крупным текстовым кеглем сайта: как заголовки глав h2 (28–42 px, на телефоне 28 px) */
@@ -611,8 +618,9 @@ blockquote::after{left:28px;top:28px;bottom:28px}
 </footer>
 
 <div class="flood" aria-hidden="true">
-  <img class="hand l" src="img/hand.svg" width="343" height="431" alt="">
-  <img class="hand r" src="img/hand.svg" width="343" height="431" alt="">
+  <img class="hand l" src="img/hand-l.webp" width="842" height="1450" alt="" decoding="async">
+  <img class="hand r" src="img/hand-r.webp" width="842" height="1450" alt="" decoding="async">
+  <div class="cover"></div>
 </div>
 
 <dialog class="lb" aria-label="Фото на весь экран">
@@ -662,8 +670,8 @@ blockquote::after{left:28px;top:28px;bottom:28px}
   // вода догоняет прокрутку плавно, а не рывками
   var finT=0,finP=0,finRaf=0;
   function sm(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
-  function finStep(){finRaf=0;finP+=(finT-finP)*.16;if(Math.abs(finT-finP)<.0005)finP=finT;
-    var vh=innerHeight,w=sm(finP/.30),q=sm((finP-.42)/.12),m=sm((finP-.55)/.08);window.__finP=finP;
+  function finStep(){finRaf=0;finP+=(finT-finP)*.1;if(Math.abs(finT-finP)<.0005)finP=finT;
+    var vh=innerHeight,w=sm(finP/.30),q=sm((finP-.55)/.12),m=sm((finP-.72)/.08);window.__finP=finP;
     flood.classList.toggle('on',finP>0&&fin.getBoundingClientRect().bottom>0);
     pin.style.setProperty('--q',q.toFixed(3));pin.style.setProperty('--m',m.toFixed(3));
     if(finP!==finT)finRaf=requestAnimationFrame(finStep)}
@@ -728,26 +736,54 @@ blockquote::after{left:28px;top:28px;bottom:28px}
 (function(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   var flood=document.querySelector('.flood');if(!flood)return;
-  var hl=flood.querySelector('.hand.l'),hr=flood.querySelector('.hand.r'),PX=.5,PY=.42;
-  function place(img,x,y,rot,s,mir){var w=img.offsetWidth,h=img.offsetHeight,ox=w*PX,oy=h*PY;
+  var hl=flood.querySelector('.hand.l'),hr=flood.querySelector('.hand.r'),cv=flood.querySelector('.cover'),PX=.5,PY=.42,HW=0,HH=0;
+  function size(){HW=hl.offsetWidth;HH=hl.offsetHeight}
+  addEventListener('resize',function(){size();last=-1});hl.addEventListener('load',function(){size();last=-1});size();
+  function place(img,x,y,rot,s){var ox=HW*PX,oy=HH*PY;
     img.style.transformOrigin=ox+'px '+oy+'px';
-    img.style.transform='translate('+(x-ox).toFixed(1)+'px,'+(y-oy).toFixed(1)+'px) rotate('+rot.toFixed(2)+'deg) scale('+(mir?-s:s).toFixed(3)+','+s.toFixed(3)+')'}
+    img.style.transform='translate3d('+(x-ox).toFixed(1)+'px,'+(y-oy).toFixed(1)+'px,0) rotate('+rot.toFixed(2)+'deg) scale('+s.toFixed(3)+')'}
   function cl(x){return Math.max(0,Math.min(1,x))}
   function sm(x){x=cl(x);return x*x*(3-2*x)}
   var ph=document.querySelector('.final .end p'),W=[];
   if(ph){var txt=ph.textContent.trim().split(/\s+/);ph.textContent='';
     txt.forEach(function(w,i){var sp=document.createElement('span');sp.textContent=w;ph.appendChild(sp);if(i<txt.length-1)ph.appendChild(document.createTextNode(' '));W.push(sp)});
     document.documentElement.classList.add('js-words')}
+  var last=-1;
   function loop(){
     var P=window.__finP||0;
-    var Wd=innerWidth,H=innerHeight,a=sm(P/.18),g=sm((P-.08)/.24);
-    var x=.02*Wd+a*.26*Wd,y=1.35*H-a*.8*H,s=.85+a*.3+g*g*16;
-    place(hl,x,y,(1-a)*-10,s,false);place(hr,Wd-x,y,(1-a)*10,s,true);
-    if(W.length){var wv=sm((P-.37)/.16),N=W.length;
-      for(var j=0;j<N;j++){var kk=cl((wv*(N+4)-j)/4);W[j].style.opacity=kk.toFixed(3);W[j].style.transform='translateY('+((1-kk)*12).toFixed(1)+'px)'}}
+    if(P!==last&&flood.classList.contains('on')||last<0){last=P;
+      // руки поднимаются из углов (0–22% финала), потом медленно растут к центру (12–48%), чёрный слой закрывает экран (34–44%)
+      var Wd=innerWidth,H=innerHeight,a=sm(P/.22),g=sm((P-.12)/.36),c=sm((P-.34)/.10);
+      var x=.02*Wd+a*.26*Wd,y=1.35*H-a*.8*H,s=.85+a*.3+g*g*6;
+      if(c<1){place(hl,x,y,(1-a)*-10,s);place(hr,Wd-x,y,(1-a)*10,s);hl.style.visibility=hr.style.visibility=''}
+      else hl.style.visibility=hr.style.visibility='hidden';
+      cv.style.opacity=c.toFixed(3);
+      if(W.length){var wv=sm((P-.52)/.16),N=W.length;
+        for(var j=0;j<N;j++){var kk=cl((wv*(N+4)-j)/4);W[j].style.opacity=kk.toFixed(3);W[j].style.transform='translateY('+((1-kk)*12).toFixed(1)+'px)'}}
+    }
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
+})();
+</script>
+<script>
+/* хроника под радаром: линия рисуется от точки к точке вместе с прокруткой */
+(function(){
+  var ol=document.querySelector('.days');if(!ol)return;
+  var li=[].slice.call(ol.children),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce){li.forEach(function(e){e.classList.add('on')});return}
+  var len=0,stops=[];
+  function measure(){var top=ol.getBoundingClientRect().top;
+    stops=li.map(function(e){return e.getBoundingClientRect().top-top+11});
+    len=stops[stops.length-1]-stops[0];ol.style.setProperty('--len',len+'px')}
+  function upd(){var r=ol.getBoundingClientRect(),vh=innerHeight,
+      // линия начинается, когда первая дата на 80% высоты экрана, и доходит до последней точки, когда та на 55%
+      p=(vh*.8-(r.top+stops[0]))/(len+vh*.25);p=Math.max(0,Math.min(1,p));
+    ol.style.setProperty('--tl',p.toFixed(4));
+    var y=p*len;li.forEach(function(e,i){e.classList.toggle('on',y>=stops[i]-stops[0]-1&&p>0)})}
+  var t=0;function req(){if(!t){t=1;requestAnimationFrame(function(){t=0;upd()})}}
+  measure();ol.style.setProperty('--tl',0);upd();
+  addEventListener('scroll',req,{passive:true});addEventListener('resize',function(){measure();req()});addEventListener('load',function(){measure();req()});
 })();
 </script>
 </body>

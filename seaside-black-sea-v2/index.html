@@ -343,7 +343,7 @@ blockquote::after{left:28px;top:28px;bottom:28px}
 }
 /* без чёрной линии под сводкой «Фауна в цифрах» */
 .fsum{border-bottom:0}
-@media (max-width:1200px){.hero h1,.final .end p{font-size:36px}}
+@media (max-width:1200px){.final .end p{font-size:36px}}
 @media (max-width:900px){
   body{font-size:17px}
   p{margin-bottom:20px}
@@ -360,6 +360,34 @@ blockquote::after{left:28px;top:28px;bottom:28px}
 @media (max-width:600px){
   blockquote{padding:20px 20px 20px 40px}
   blockquote::after{left:20px;top:20px;bottom:20px}
+}
+/* ===== Кегли по списку Натали (десктоп): h1 40 · мета 15 · текст 20 · цитата 20 · подпись цитаты 15 · h2 32 · dek 20 · подпись фото 15 · даты 15 · подписи цифр 20 · подписи фауны 15 · h3 24 ===== */
+.hero h1{font-size:40px}
+.hero .meta{font-size:15px}
+.intro .lead{font-size:20px;line-height:1.5}
+blockquote{font-size:20px;line-height:1.5}
+blockquote footer{font-size:15px}
+h2{font-size:32px}
+.dek{font-size:20px}
+.credits{font-size:15px;line-height:1.4}
+.days b{font-size:15px}
+.days li{font-size:15px}
+.fact dd{font-size:20px;line-height:1.4;max-width:24ch}
+.fsum ul{font-size:15px}
+h3{font-size:24px}
+@media (max-width:900px){
+  .hero h1{font-size:28px}
+  .hero .meta{font-size:14px}
+  .intro .lead{font-size:18px}
+  blockquote{font-size:17px}
+  blockquote footer{font-size:14px}
+  h2{font-size:26px}
+  .dek{font-size:17px}
+  .credits{font-size:14px}
+  .days b,.days li{font-size:15px}
+  .fact dd{font-size:17px}
+  .fsum ul{font-size:15px}
+  h3{font-size:20px}
 }
 </style>
 </head>

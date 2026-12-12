@@ -415,8 +415,8 @@ h3{font-size:24px}
   .vs h4{--d:0s!important}
   .vs li:nth-child(1){--d:.15s!important}.vs li:nth-child(2){--d:.3s!important}.vs li:nth-child(3){--d:.45s!important}
   /* мусорные мешки: крупнее и выше, часть пирамиды уходит под текст */
-  .intro{padding-bottom:56vw}
-  .bags>div{transform:scale(2.15)}
+  .intro{padding-bottom:78vw}
+  .bags>div{transform:scale(3.5)}
   /* моллюски: широкий снимок на всю ширину, два высоких под ним одной высоты, без зазоров */
   .band{flex-wrap:wrap;align-items:flex-start;gap:8px}
   .band figure{flex:var(--ar) 1 0;min-width:0}
@@ -426,11 +426,10 @@ h3{font-size:24px}
   .row.edge figure{min-width:0}
   .row.edge figure:nth-child(1){order:1;flex:0 0 calc(50% - 4px)}
   .row.edge figure:nth-child(4){order:2;flex:0 0 calc(50% - 4px)}
-  .row.edge figure:nth-child(2){order:3;flex:1.3 1 0}
-  .row.edge figure:nth-child(3){order:4;flex:1.45 1 0}
+  .row.edge figure:nth-child(2){order:3;flex:0 0 calc(50% - 4px)}
+  .row.edge figure:nth-child(3){order:4;flex:0 0 calc(50% - 4px)}
   .row.edge figure:nth-child(1) .ph,.row.edge figure:nth-child(4) .ph{aspect-ratio:2/3!important}
-  .row.edge figure:nth-child(2) .ph{aspect-ratio:1.3!important}
-  .row.edge figure:nth-child(3) .ph{aspect-ratio:1.45!important}
+  .row.edge figure:nth-child(2) .ph,.row.edge figure:nth-child(3) .ph{aspect-ratio:1.4!important}
   /* люди, вторая подборка: высокий слева на две строки, два широких справа друг над другом */
   .photos.people .row:not(.edge){grid-template-columns:1fr 1fr;align-items:stretch}
   .photos.people .row:not(.edge) figure:nth-child(1){grid-row:1/3;display:flex}

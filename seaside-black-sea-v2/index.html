@@ -118,14 +118,14 @@ blockquote footer b{font-weight:600;color:#ecece8}
 /* 3. хроника: текст, рядом снимок радара и три дня */
 .chron{display:grid;grid-template-columns:minmax(0,var(--col)) 320px;gap:72px;justify-content:space-between;align-items:start}
 .chron aside{position:sticky;top:88px}
-.radar{position:relative;overflow:hidden;background:#111}
+.radar{position:relative;overflow:hidden;background:#111;max-width:250px;container-type:inline-size}
 .radar img{width:100%}
 .js .radar::before{content:"";position:absolute;inset:0;background:var(--paper);transition:transform 2.2s cubic-bezier(.45,0,.2,1)}
 .radar::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:#fff;box-shadow:0 0 12px 2px rgba(255,255,255,.7);animation:scan 3.4s linear infinite}
 .js .radar::after{animation:none;opacity:0}
 .js .radar.open::before{transform:translateY(101%)}
 .js .radar.open::after{opacity:1;animation:scan 2.2s cubic-bezier(.45,0,.2,1),scan 3.4s linear 2.2s infinite}
-@keyframes scan{0%{top:0;opacity:1}90%{opacity:1}100%{top:100%;opacity:0}}
+@keyframes scan{0%{transform:translateY(0);opacity:1}90%{opacity:1}100%{transform:translateY(100.8cqw);opacity:0}}
 .days{position:relative;list-style:none;margin:28px 0 0;padding:0}
 /* линия хроники: на прокрутке рисуется от точки к точке, точки и даты проявляются, когда линия до них доходит */
 .days::before{content:"";position:absolute;left:-1px;top:11px;width:1px;height:var(--len,100%);background:var(--ink);transform-origin:0 0;transform:scaleY(var(--tl,1))}
@@ -157,10 +157,12 @@ blockquote footer b{font-weight:600;color:#ecece8}
 
 /* фото: снимок крупно, под ним ровный ряд; шторки раскрываются при прокрутке */
 .ph{position:relative;overflow:hidden;background:var(--paper,#f6f6f4);cursor:zoom-in}
-.ph img{width:100%;height:100%;object-fit:cover;filter:grayscale(1)}
-.js .ph::before,.js .ph::after{content:"";position:absolute;top:0;bottom:0;width:50.5%;background:var(--paper);will-change:transform;pointer-events:none}
-.js .ph::before{left:0;transform:translateX(calc(-101% * var(--p,0)))}
-.js .ph::after{right:0;transform:translateX(calc(101% * var(--p,0)))}
+.ph img{width:100%;height:100%;object-fit:cover}
+.js .ph::before,.js .ph::after{content:"";position:absolute;top:0;bottom:0;width:50.5%;background:var(--paper);pointer-events:none;transition:transform 1.2s cubic-bezier(.65,0,.25,1)}
+.js .ph::before{left:0}
+.js .ph::after{right:0}
+.js .ph.in::before{transform:translateX(-101%)}
+.js .ph.in::after{transform:translateX(101%)}
 .ph:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .photos{margin:2.2em 0 2.4em}
 .photos figure{margin:0}
@@ -549,11 +551,11 @@ h3{font-size:24px}
   <div class="col part">
     <h3>Птицы</h3>
     <div class="photos">
-      <figure><div class="ph lead-ph"><img src="img/bird2.jpg" data-fw="1596" data-full="img/full/bird2.webp" width="399" height="224" alt="Волонтёр в защитном костюме держит отмытую птицу" data-credit="Штаб #МЫВМЕСТЕ" decoding="async"></div></figure>
+      <figure><div class="ph lead-ph"><img loading="lazy" src="img/bird2.jpg" data-fw="1596" data-full="img/full/bird2.webp" width="399" height="224" alt="Волонтёр в защитном костюме держит отмытую птицу" data-credit="Штаб #МЫВМЕСТЕ" decoding="async"></div></figure>
       <div class="row">
-        <figure style="--ar:1.5"><div class="ph"><img src="img/bird1.jpg" data-fw="896" data-full="img/full/bird1.webp" width="224" height="149" alt="Птица в мазуте лежит на пелёнке" data-credit="администрация Анапы" decoding="async"></div></figure>
-        <figure style="--ar:1.5"><div class="ph"><img src="img/bird3.jpg" data-fw="952" data-full="img/full/bird3.webp" width="238" height="151" alt="Птица в мазуте на песке" data-credit="Сергей Мальгавко/ТАСС" decoding="async"></div></figure>
-        <figure style="--ar:1.5"><div class="ph"><img src="img/bird4.jpg" data-fw="896" data-full="img/full/bird4.webp" width="224" height="151" alt="Волонтёры в респираторах отмывают птиц" data-credit="РИА Новости. Алексей Майшев" decoding="async"></div></figure>
+        <figure style="--ar:1.5"><div class="ph"><img loading="lazy" src="img/bird1.jpg" data-fw="896" data-full="img/full/bird1.webp" width="224" height="149" alt="Птица в мазуте лежит на пелёнке" data-credit="администрация Анапы" decoding="async"></div></figure>
+        <figure style="--ar:1.5"><div class="ph"><img loading="lazy" src="img/bird3.jpg" data-fw="952" data-full="img/full/bird3.webp" width="238" height="151" alt="Птица в мазуте на песке" data-credit="Сергей Мальгавко/ТАСС" decoding="async"></div></figure>
+        <figure style="--ar:1.5"><div class="ph"><img loading="lazy" src="img/bird4.jpg" data-fw="896" data-full="img/full/bird4.webp" width="224" height="151" alt="Волонтёры в респираторах отмывают птиц" data-credit="РИА Новости. Алексей Майшев" decoding="async"></div></figure>
       </div>
       <p class="credits">Фото: Штаб #МЫВМЕСТЕ, администрация Анапы, Сергей Мальгавко/ТАСС, РИА Новости. Алексей Майшев</p>
     </div>
@@ -571,9 +573,9 @@ h3{font-size:24px}
     <p>Дельфины, в&nbsp;отличие от птиц, не могут выйти на сушу, чтобы избавиться от плёнки. Долгое пребывание в&nbsp;грязной воде нарушает их физиологию и&nbsp;резко повышает риск гибели.</p>
       <div class="photos">
         <div class="row" style="margin-top:0">
-          <figure style="--ar:1.5"><div class="ph"><img src="img/d1.webp" data-fw="1432" data-full="img/full/d1.webp" width="358" height="221" alt="Два мёртвых дельфина на галечном берегу у воды" data-credit="Центр спасения дельфинов «Дельфа» / VK" decoding="async"></div></figure>
-          <figure style="--ar:1.5"><div class="ph"><img src="img/d2.webp" data-fw="640" data-full="img/full/d2.webp" width="160" height="120" alt="Человек склонился над дельфином на берегу" data-credit="delfacenter / T.me" decoding="async"></div></figure>
-          <figure style="--ar:1.5"><div class="ph"><img src="img/d3.webp" data-fw="1328" data-full="img/full/d3.webp" width="332" height="221" alt="Мёртвый дельфин на песке" data-credit="Shutterstock/FOTODOM" decoding="async"></div></figure>
+          <figure style="--ar:1.5"><div class="ph"><img loading="lazy" src="img/d1.webp" data-fw="1432" data-full="img/full/d1.webp" width="358" height="221" alt="Два мёртвых дельфина на галечном берегу у воды" data-credit="Центр спасения дельфинов «Дельфа» / VK" decoding="async"></div></figure>
+          <figure style="--ar:1.5"><div class="ph"><img loading="lazy" src="img/d2.webp" data-fw="640" data-full="img/full/d2.webp" width="160" height="120" alt="Человек склонился над дельфином на берегу" data-credit="delfacenter / T.me" decoding="async"></div></figure>
+          <figure style="--ar:1.5"><div class="ph"><img loading="lazy" src="img/d3.webp" data-fw="1328" data-full="img/full/d3.webp" width="332" height="221" alt="Мёртвый дельфин на песке" data-credit="Shutterstock/FOTODOM" decoding="async"></div></figure>
         </div>
         <p class="credits">Фото: центр спасения дельфинов «Дельфа» / VK, delfacenter / T.me, Shutterstock/FOTODOM</p>
       </div>
@@ -586,9 +588,9 @@ h3{font-size:24px}
     <p>Массовая гибель запускает цепную реакцию: страдают популяции мелкой рыбы, за ними — крупные хищники и&nbsp;птицы. Когда рушится нижний уровень пищевой цепи, под угрозой оказывается устойчивость всей экосистемы и&nbsp;биоразнообразие региона на годы вперёд.</p>
     <div class="photos" style="margin-bottom:0">
       <div class="band">
-        <figure style="--w:200px;--ar:.67"><div class="ph"><img src="img/m3.webp" data-fw="853" data-full="img/full/m3.webp" width="520" height="778" alt="Мазут на песке у кромки воды" data-credit="Фотограф Валерий Скурыдин" decoding="async"></div></figure>
-        <figure style="--w:150px;--ar:.94"><div class="ph"><img src="img/m2.webp" data-fw="853" data-full="img/full/m2.webp" width="480" height="509" alt="Чёрная вода у берега" data-credit="Фотограф Валерий Скурыдин" decoding="async"></div></figure>
-        <figure style="--w:390px;--ar:1.78"><div class="ph"><img src="img/full/m1.webp" data-fw="1568" data-full="img/full/m1.webp" width="392" height="220" alt="Человек сгребает мазут с мокрого песка" data-credit="Фотограф Валерий Скурыдин" decoding="async"></div></figure>
+        <figure style="--w:200px;--ar:.67"><div class="ph"><img loading="lazy" src="img/m3.webp" data-fw="853" data-full="img/full/m3.webp" width="520" height="778" alt="Мазут на песке у кромки воды" data-credit="Фотограф Валерий Скурыдин" decoding="async"></div></figure>
+        <figure style="--w:150px;--ar:.94"><div class="ph"><img loading="lazy" src="img/m2.webp" data-fw="853" data-full="img/full/m2.webp" width="480" height="509" alt="Чёрная вода у берега" data-credit="Фотограф Валерий Скурыдин" decoding="async"></div></figure>
+        <figure style="--w:390px;--ar:1.78"><div class="ph"><img loading="lazy" src="img/full/m1.webp" data-fw="1568" data-full="img/full/m1.webp" width="392" height="220" alt="Человек сгребает мазут с мокрого песка" data-credit="Фотограф Валерий Скурыдин" decoding="async"></div></figure>
       </div>
       <p class="credits">Фото: Валерий Скурыдин</p>
     </div>
@@ -605,10 +607,10 @@ h3{font-size:24px}
   <div class="wide">
     <div class="photos people">
       <div class="row edge" style="margin-top:0">
-        <figure><div class="ph"><img src="img/v1.webp" data-fw="853" data-full="img/full/v1.webp" width="520" height="780" alt="Волонтёр сидит среди сотен мешков с мазутом" data-credit="Фотограф Валерий Скурыдин" decoding="async"></div></figure>
-        <figure><div class="ph"><img src="img/v6.webp" data-fw="853" data-full="img/full/v6.webp" width="640" height="492" alt="Волонтёр тащит мешок по пляжу" data-credit="Фотограф Валерий Скурыдин" decoding="async"></div></figure>
-        <figure><div class="ph"><img src="img/v5.webp" data-fw="823" data-full="img/full/v5.webp" width="640" height="441" alt="Волонтёрка в респираторе смотрит в сторону, в руках лопата" data-credit="Фотограф Валерий Скурыдин" decoding="async"></div></figure>
-        <figure><div class="ph"><img src="img/v2.webp" data-fw="853" data-full="img/full/v2.webp" width="520" height="780" alt="Волонтёр с лопатой у трактора на пляже" data-credit="Фотограф Валерий Скурыдин" decoding="async"></div></figure>
+        <figure><div class="ph"><img loading="lazy" src="img/v1.webp" data-fw="853" data-full="img/full/v1.webp" width="520" height="780" alt="Волонтёр сидит среди сотен мешков с мазутом" data-credit="Фотограф Валерий Скурыдин" decoding="async"></div></figure>
+        <figure><div class="ph"><img loading="lazy" src="img/v6.webp" data-fw="853" data-full="img/full/v6.webp" width="640" height="492" alt="Волонтёр тащит мешок по пляжу" data-credit="Фотограф Валерий Скурыдин" decoding="async"></div></figure>
+        <figure><div class="ph"><img loading="lazy" src="img/v5.webp" data-fw="823" data-full="img/full/v5.webp" width="640" height="441" alt="Волонтёрка в респираторе смотрит в сторону, в руках лопата" data-credit="Фотограф Валерий Скурыдин" decoding="async"></div></figure>
+        <figure><div class="ph"><img loading="lazy" src="img/v2.webp" data-fw="853" data-full="img/full/v2.webp" width="520" height="780" alt="Волонтёр с лопатой у трактора на пляже" data-credit="Фотограф Валерий Скурыдин" decoding="async"></div></figure>
       </div>
       <p class="credits">Фото: Валерий Скурыдин</p>
     </div>
@@ -624,9 +626,9 @@ h3{font-size:24px}
   <div class="wide">
     <div class="photos people">
       <div class="row" style="margin-top:0">
-        <figure style="--ar:.67"><div class="ph"><img src="img/v3.webp" data-fw="853" data-full="img/full/v3.webp" width="520" height="780" alt="Волонтёр в защитном костюме собирает мазут сачком" data-credit="Фотограф Валерий Скурыдин" decoding="async"></div></figure>
-        <figure style="--ar:1.49"><div class="ph"><img src="img/v4.webp" data-fw="800" data-full="img/full/v4.webp" width="200" height="134" alt="Двое волонтёров собирают мазут на песке" data-credit="Фотограф Валерий Скурыдин" decoding="async"></div></figure>
-        <figure style="--ar:1.45"><div class="ph"><img src="img/v7.webp" data-fw="844" data-full="img/full/v7.webp" width="640" height="441" alt="Волонтёр с сачком идёт вдоль моря" data-credit="Фотограф Валерий Скурыдин" decoding="async"></div></figure>
+        <figure style="--ar:.67"><div class="ph"><img loading="lazy" src="img/v3.webp" data-fw="853" data-full="img/full/v3.webp" width="520" height="780" alt="Волонтёр в защитном костюме собирает мазут сачком" data-credit="Фотограф Валерий Скурыдин" decoding="async"></div></figure>
+        <figure style="--ar:1.49"><div class="ph"><img loading="lazy" src="img/v4.webp" data-fw="800" data-full="img/full/v4.webp" width="200" height="134" alt="Двое волонтёров собирают мазут на песке" data-credit="Фотограф Валерий Скурыдин" decoding="async"></div></figure>
+        <figure style="--ar:1.45"><div class="ph"><img loading="lazy" src="img/v7.webp" data-fw="844" data-full="img/full/v7.webp" width="640" height="441" alt="Волонтёр с сачком идёт вдоль моря" data-credit="Фотограф Валерий Скурыдин" decoding="async"></div></figure>
       </div>
       <p class="credits">Фото: Валерий Скурыдин</p>
     </div>
@@ -756,15 +758,15 @@ h3{font-size:24px}
     if(finP!==finT)finRaf=requestAnimationFrame(finStep)}
   function prog(el,span){var r=el.getBoundingClientRect(),vh=innerHeight,p=(vh-r.top)/(vh*(span||.6));return reduce?1:Math.max(0,Math.min(1,p))}
 
+  // прогресс чтения пишется прямо в полоску, а не в корень страницы: так браузер не пересчитывает стили всего лонгрида на каждом кадре
+  var bar=document.querySelector('.progress i'),curCh=-2;
   function upd(){
     var vh=innerHeight,doc=document.documentElement;
-    doc.style.setProperty('--read',(scrollY/(doc.scrollHeight-vh)).toFixed(4));
     // текущая глава
     var cur=-1;chs.forEach(function(c,i){if(c.getBoundingClientRect().top<vh*.4)cur=i});
-    links.forEach(function(a,i){a.setAttribute('aria-current',String(i===cur))});
+    if(cur!==curCh){curCh=cur;links.forEach(function(a,i){a.setAttribute('aria-current',String(i===cur))})}
+    if(bar)bar.style.transform='scaleX('+(scrollY/Math.max(1,doc.scrollHeight-vh)).toFixed(4)+')';
     if(reduce)return;
-    // шторки фото: открываются вместе с прокруткой; снимок раскрыт целиком, когда его центр на высоте ~72% экрана (ниже середины)
-    ph.forEach(function(el){var r=el.getBoundingClientRect(),t1=Math.max(vh*.72-r.height/2,vh*.08),p=(vh-r.top)/(vh-t1);el.style.setProperty('--p',p<0?0:p>1?1:p.toFixed(3))});
     // финал: лист стоит, вода поднимается и накрывает его, затем по центру проступает фраза и подсказка «читать дальше»
     var r=fin.getBoundingClientRect();finT=Math.max(0,Math.min(1,(vh-r.top)/fin.offsetHeight));
     flood.classList.toggle('on',finP>0&&r.bottom>0);
@@ -791,6 +793,9 @@ h3{font-size:24px}
     [mqF,mqV].forEach(function(m){if(m.addEventListener)m.addEventListener('change',allOn)});
     var ior=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('open');ior.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});
     $('.radar').forEach(function(el){ior.observe(el)});
+    // шторки фото раскрываются один раз, когда снимок заходит в экран; анимацию ведёт видеокарта, прокрутка её не дёргает
+    var iop=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');iop.unobserve(e.target)}})},{rootMargin:'0px 0px -18% 0px'});
+    ph.forEach(function(el){iop.observe(el)});
     // цифры: линии прорисовываются, числа отсчитываются от нуля, каждый раз при входе в экран
     var facts=document.querySelector('.facts'),nums=$('.fact .n');
     function count(){nums.forEach(function(n,i){var to=+n.dataset.to,t0=performance.now()+i*150,dur=1600;
@@ -850,9 +855,11 @@ h3{font-size:24px}
       if(W.length){var wv=sm((P-.52)/.16),N=W.length;
         for(var j=0;j<N;j++){var kk=cl((wv*(N+4)-j)/4);W[j].style.opacity=kk.toFixed(3);W[j].style.transform='translateY('+((1-kk)*12).toFixed(1)+'px)'}}
     }
-    requestAnimationFrame(loop);
+    // кадр за кадром только пока финал на экране или руки ещё движутся, иначе цикл спит до следующей прокрутки
+    raf=(P!==last||flood.classList.contains('on'))?requestAnimationFrame(loop):0;
   }
-  requestAnimationFrame(loop);
+  var raf=requestAnimationFrame(loop);
+  addEventListener('scroll',function(){if(!raf)raf=requestAnimationFrame(loop)},{passive:true});
 })();
 </script>
 <script>

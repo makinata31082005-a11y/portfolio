@@ -404,15 +404,9 @@ main,.foot{position:relative;z-index:1}
   .hstats{top:auto;bottom:28px;padding-top:14px;border-top:1px solid var(--line)}
   .hstats span{letter-spacing:.06em}
   .sgrid{gap:16px;grid-auto-rows:auto}
-  .sc{perspective:none}
-  .sc .flip{display:block;min-height:0}
-  .sc .face{transform:none!important;-webkit-backface-visibility:visible;backface-visibility:visible;transition:none}
-  .sc .front{padding:20px 22px 6px;border-bottom:0;border-radius:var(--r) var(--r) 0 0;gap:10px}
-  .sc .front h3{padding-right:0}
-  .sc .back{padding:8px 22px 22px;border-top:0;border-radius:0 0 var(--r) var(--r)}
-  .sc .back h3,.sc .go{display:none}
-  .sc .row i::after{transform:none}
-  .sc .dgrid i.w{background:var(--acc);border-color:var(--acc)}
+  .sc .face{padding:20px 22px 64px}
+  .sc .front{padding:20px 22px 22px}
+  .sc .back{padding:20px 22px 64px}
   .sc h3,.tc h3,.cc h3,.rc h3,.jc h3{font-size:16px;line-height:1.3}
   .cc em{font-size:16px}
   .cc{min-height:0;padding:24px 22px}
@@ -462,6 +456,17 @@ main,.foot{position:relative;z-index:1}
   .person .ph{background:rgba(20,20,20,.88);border-radius:16px;padding:12px}
   .glabel{text-shadow:0 2px 6px rgba(0,0,0,.85),0 0 18px rgba(0,0,0,.6)}
   .sh h2,.sh p{text-shadow:0 2px 6px rgba(0,0,0,.85),0 0 18px rgba(0,0,0,.6)}
+}
+
+/* мобилка, круг 4: меню при прокрутке вверх, карточки опроса переворачиваются касанием, подсветка карточек живёт сама */
+@media (max-width:900px){
+  .nav{display:flex;justify-content:flex-start;gap:24px;padding:14px 20px 34px;font-size:14px;letter-spacing:.1em;overflow-x:auto;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;transform:translateY(-100%);transition:opacity .3s var(--ease),transform .3s var(--ease)}
+  .nav::-webkit-scrollbar{display:none}
+  .nav.show,.nav:focus-within{transform:none}
+  .nav a{flex:none}
+  .sc .face{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .rv-on .rv{transform:translateY(16px);transition-duration:.45s;transition-delay:calc(var(--i,0) * 50ms)}
+  .rv-on .rv.seen{transform:none}
 }
 </style>
 
@@ -655,17 +660,42 @@ main,.foot{position:relative;z-index:1}
         var a0=ndc(c,r.p),a1=ndc(c,[q[12],q[13],q[14]]);s[0]+=a0[0];s[1]+=a0[1];e[0]+=a1[0];e[1]+=a1[1];n++});
       if(!n)return [0,0];var dx=(e[0]-s[0])/n*v.clientWidth/2,dy=-(e[1]-s[1])/n*v.clientHeight/2;
       return isFinite(dx+dy)?[dx,dy]:[0,0]}catch(x){return [0,0]}};
+    // phones held upright: the title is set in two lines (УСПЕТЬ / ВСЁ), so the scene stands vertically on the screen
+    var txt=null,one=null,two=null,base=null,lines=1,tw=415,th=415*.21;
+    function textMesh(){if(txt)return txt;try{v._spline._scene.traverse(function(o){if(!txt&&o.isMesh&&o.name==='Text'&&o.geometry&&o.geometry.setText)txt=o})}catch(e){}return txt}
+    function box(g){g.computeBoundingBox();var b=g.boundingBox;return [b.max.x-b.min.x,b.max.y-b.min.y]}
+    function cur(g){var tv=g.userData.parameters.text;return String((typeof tv==='string'?tv:tv&&tv.textValue)||'')}
+    function measure(g){var b=box(g);if(base){tw=415*b[0]/base[0];th=415*.21*b[1]/base[1]}}
+    function setLines(n){var m=textMesh();if(!m)return Promise.resolve();var g=m.geometry,t=cur(g);
+      if(!one){if(t.indexOf('\n')>=0)return Promise.resolve();one=t||'успеть всё';two=one.replace(' ','\n');base=box(g)}
+      var want=n===2?two:one;lines=n;if(t===want){measure(g);return Promise.resolve()}
+      return g.setText(want).then(function(){measure(g);v._spline.requestRender&&v._spline.requestRender()})}
     var z0=0,fit=function(){var c=v._spline&&v._spline._camera;if(!c)return;if(!z0)z0=c.zoom;var W=v.clientWidth,H=v.clientHeight;
       // title ~57% of the width on a computer, ~88% on a phone, and never taller than the first screen allows
-      v._spline.setZoom(z0*Math.min(W*(W<=900?.88:.57),H*1.1)/415)};
-    v.addEventListener('load-complete',function(){fit();
+      setLines(W<=900&&H>W*1.05?2:1).catch(function(){}).then(function(){
+        v._spline.setZoom(z0*Math.min(W*(W<=900?.88:.57)/tw,H*(lines===2?.62:.23)/th))})};
+    var lite=matchMedia('(max-width: 900px), (pointer: coarse)').matches;
+    v.addEventListener('load-complete',function(){
+      // her glass figure bends light, which is heavy at a phone's 3x pixels: 1.5x looks the same and draws 4x fewer pixels
+      try{var sp=v._spline,pr=Math.min(devicePixelRatio||1,lite?1.5:2);if(sp._renderer._pixelRatio!==pr){sp._renderer.setPixelRatio(pr);sp._resize(true)}}catch(e){}
+      try{fit()}catch(e){}
+      // the scene may rebuild its title once its font is in, so the two-line title is checked again a little later
+      setTimeout(fit,800);setTimeout(fit,2500);
       try{var em=v._spline._eventManager;if(em&&em.onScroll)window.removeEventListener('scroll',em.onScroll)}catch(e){}
     m0=meshes().map(function(o){var q=o.matrixWorld.elements;return {o:o,p:[q[12],q[13],q[14]]}});
       // no dragging or panning of the camera: a stray trackpad gesture used to push the title out of view
       var o=v._spline._controls&&v._spline._controls.orbitControls;if(o){o.enablePan=false;o.enableRotate=false;o.enableZoom=false}v.parentElement.classList.add('spline')});addEventListener('resize',fit);
     var fade=function(){var h=v.parentElement.clientHeight||1;v.parentElement.style.setProperty('--fo',Math.max(0,Math.min(1,1-(scrollY-h*.25)/(h*.45))).toFixed(3))};addEventListener('scroll',fade,{passive:true});fade();
     setTimeout(function(){if(!v.parentElement.classList.contains('spline'))v.parentElement.classList.add('nospl')},7000);
-    new IntersectionObserver(function(es){var a=v._spline;if(a)es[0].isIntersecting?a.play&&a.play():a.stop&&a.stop()}).observe(v);
+    var seen=true;new IntersectionObserver(function(es){seen=es[0].isIntersecting;var a=v._spline;if(a)seen?a.play&&a.play():a.stop&&a.stop()}).observe(v);
+    // no cursor on a phone, so the figure would stand still: a slow invisible "cursor" circles the screen and the figure follows it.
+    // A real touch takes over for a few seconds.
+    if(matchMedia('(hover: none), (pointer: coarse)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      var touched=0,pl=0;addEventListener('pointerdown',function(e){if(e.isTrusted)touched=performance.now()},{passive:true});
+      (function walk(now){requestAnimationFrame(walk);if(!seen||!v._spline||now-touched<4000||now-pl<30)return;pl=now;
+        var cv=v.shadowRoot&&v.shadowRoot.querySelector('canvas');if(!cv)return;var r=cv.getBoundingClientRect(),t=now/1000;
+        cv.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,composed:true,pointerType:'mouse',isPrimary:true,
+          clientX:r.left+r.width*(.5+.26*Math.sin(t*.45)),clientY:r.top+r.height*(.5+.22*Math.sin(t*.7+1))}))})(0)}
     // if her online scene can't be reached, try the copy exported into scene.js
     setTimeout(function(){if(v.parentElement.classList.contains('spline')||!window.SPLINE_SCENE)return;
       try{var b=atob(window.SPLINE_SCENE),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
@@ -696,16 +726,21 @@ main,.foot{position:relative;z-index:1}
   var nav=document.querySelector('.nav'),links=$('.nav a');
   var up=document.querySelector('.up'),navT=0;
   // the menu shows when the pointer visits the top edge and fades out shortly after it leaves
-  addEventListener('pointermove',function(e){if(e.pointerType==='touch'||scrollY<innerHeight*.6)return;
+  addEventListener('pointermove',function(e){if(!e.isTrusted||e.pointerType==='touch'||scrollY<innerHeight*.6)return;
     if(e.clientY<80||nav.matches(':hover')){clearTimeout(navT);navT=0;nav.classList.add('show')}
     else if(nav.classList.contains('show')&&!navT)navT=setTimeout(function(){navT=0;nav.classList.remove('show')},700)},{passive:true});
   document.documentElement.addEventListener('pointerleave',function(){if(!atTop)nav.classList.remove('show')});
-  var atTop=true;
+  var atTop=true,mobQ=matchMedia('(max-width: 900px)'),lastY=scrollY,secs=$('main .sec'),cur0=null;
   function onScroll(){up.classList.toggle('show',scrollY>innerHeight*.8);
-    var t=scrollY<innerHeight*.6;if(t!==atTop){atTop=t;clearTimeout(navT);navT=0;nav.classList.toggle('show',t)}
-    var cur='';$('main .sec').forEach(function(s){if(s.getBoundingClientRect().top<innerHeight*.4)cur=s.id});
-    links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+cur)})}
-  addEventListener('scroll',onScroll,{passive:true});onScroll();nav.classList.add('show')
+    if(mobQ.matches){
+      // phones: the menu slides in when the page is scrolled up, and away when it is scrolled down or back on the first screen
+      var dy=scrollY-lastY;if(Math.abs(dy)>6){if(scrollY<innerHeight*.6||dy>0)nav.classList.remove('show');else nav.classList.add('show');lastY=scrollY}
+      atTop=scrollY<innerHeight*.6;if(atTop)nav.classList.remove('show');
+    }else{var t=scrollY<innerHeight*.6;if(t!==atTop){atTop=t;clearTimeout(navT);navT=0;nav.classList.toggle('show',t)}}
+    var cur='';secs.forEach(function(s){if(s.getBoundingClientRect().top<innerHeight*.4)cur=s.id});
+    if(cur!==cur0){cur0=cur;links.forEach(function(a){var on=a.getAttribute('href')==='#'+cur;a.classList.toggle('on',on);
+      if(on&&mobQ.matches)nav.scrollTo({left:a.offsetLeft-(nav.clientWidth-a.offsetWidth)/2,behavior:'smooth'})})}}
+  addEventListener('scroll',onScroll,{passive:true});atTop=!mobQ.matches;onScroll();if(!mobQ.matches)nav.classList.add('show')
 
   // statistics cards
   // each face has its own arrow so it turns with the card; only the visible one is focusable
@@ -714,6 +749,10 @@ main,.foot{position:relative;z-index:1}
     $('.go',c).forEach(function(g,i){g.setAttribute('aria-expanded',String(open));g.tabIndex=(i===1)===open?0:-1});
     var f=$('.go',c)[open?1:0];if(f&&document.activeElement===b)f.focus();
   })});
+
+  // touch screens: a tap anywhere on the card turns it, like the arrow
+  $('.sc').forEach(function(c){c.addEventListener('click',function(e){if(e.target.closest('.go')||matchMedia('(hover: hover)').matches)return;
+    var g=$('.go',c)[c.classList.contains('open')?1:0];if(g)g.click()})});
 
   // interview layouts: the people of a section are shown together instead of behind tabs
   $('.tabs').forEach(function(tabs){var sec=tabs.parentElement,ps=$('.person',sec);if(ps.length<2||root.dataset.iv==='idx')return;
@@ -770,14 +809,15 @@ main,.foot{position:relative;z-index:1}
   });
 
   // section entrance: heading, then text, then cards (70ms apart), once
-  // phones: blocks are simply there, no fade-in while scrolling
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!matchMedia('(max-width: 900px)').matches&&'IntersectionObserver' in window){
+  // phones too: shorter and starts as soon as a block peeks in, so nothing waits on screen
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){
+    var mobRv=matchMedia('(max-width: 900px)').matches;
     root.classList.add('rv-on');
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}})},{rootMargin:'0px 0px -10% 0px'});
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}})},{rootMargin:mobRv?'0px 0px 4% 0px':'0px 0px -10% 0px'});
     $('main .sec').forEach(function(sec){
       var items=$('.sh, .lead, .tabs, .glabel, .tgrid, .seek',sec).concat($('.sgrid .sc, .person .ph, .person .qa, .cc, .rc, .jc',sec));
       var per=new Map();
-      items.forEach(function(el){var p=el.parentElement,i=per.get(p)||0;per.set(p,i+1);el.style.setProperty('--i',Math.min(i,5));el.classList.add('rv');io.observe(el)});
+      items.forEach(function(el){var p=el.parentElement,i=per.get(p)||0;per.set(p,i+1);el.style.setProperty('--i',Math.min(i,mobRv?3:5));el.classList.add('rv');io.observe(el)});
     });
   }
   // jobs: type a query, light the card that answers it, erase, next; only while the block is on screen
@@ -812,7 +852,22 @@ main,.foot{position:relative;z-index:1}
       if(x<r.left-260||x>r.right+260||y<r.top-260||y>r.bottom+260){if(c.style.getPropertyValue('--lx')!=='-999px'){c.style.setProperty('--lx','-999px');c.style.setProperty('--ly','-999px')}return}
       c.style.setProperty('--lx',(x-r.left)+'px');c.style.setProperty('--ly',(y-r.top)+'px')})}
   function ask(){if(!raf)raf=requestAnimationFrame(paint)}
-  addEventListener('pointermove',function(e){x=e.clientX;y=e.clientY;ask()},{passive:true});
+  if(matchMedia('(hover: none), (pointer: coarse)').matches){
+    // no cursor on a phone: each card on screen has its own light that slowly circles it and changes colour.
+    // Only cards in view are touched, about 30 times a second, so scrolling stays smooth.
+    var live=new Set(),seed=new Map(),last=0,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    cards.forEach(function(c,i){seed.set(c,i*1.7%6.283)});
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)live.add(e.target);else live.delete(e.target)});if(live.size&&!raf)raf=requestAnimationFrame(drift)});
+    cards.forEach(function(c){io.observe(c)});
+    var mix=function(t){t=((t%3)+3)%3;var i=Math.floor(t),f=t-i;f=f*f*(3-2*f);var a=stops[i],b=stops[(i+1)%3];return a.map(function(v,k){return Math.round(v+(b[k]-v)*f)}).join(' ')};
+    function drift(now){raf=0;if(!live.size)return;raf=requestAnimationFrame(drift);if(now-last<32)return;last=now;
+      var t=still?0:now/1000;
+      live.forEach(function(c){var ph=seed.get(c),w=c.offsetWidth,h=c.offsetHeight;
+        c.style.setProperty('--lx',(w*(.5+.47*Math.cos(t*.55+ph))).toFixed(1)+'px');
+        c.style.setProperty('--ly',(h*(.5+.5*Math.sin(t*.8+ph*1.3))).toFixed(1)+'px');
+        c.style.setProperty('--gc',mix(t*.18+ph))})}
+    return}
+  addEventListener('pointermove',function(e){if(!e.isTrusted)return;x=e.clientX;y=e.clientY;ask()},{passive:true});
   addEventListener('pointerdown',function(e){x=e.clientX;y=e.clientY;ask()},{passive:true});
   document.documentElement.addEventListener('pointerleave',function(){x=y=-1e4;ask()});
   addEventListener('scroll',ask,{passive:true,capture:true});

@@ -72,8 +72,10 @@
     var f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
     return {t:t,f:f,w:w,h:h}}
   var T={},W=0,H=0;
-  function size(w,h){W=w;H=h;['s','a','b','c','d','e','g'].forEach(function(k){var o=T[k];if(o){gl.deleteTexture(o.t);gl.deleteFramebuffer(o.f)}});
-    T.s=target(w,h);T.a=target(w>>1,h>>1);T.b=target(w>>1,h>>1);T.c=target(w>>2,h>>2);T.d=target(w>>2,h>>2);T.e=target(w>>3,h>>3);T.g=target(w>>3,h>>3)}
+  // the sharp fibres are drawn at the screen's own pixels (up to 2x) so they stay fine lines on a phone;
+  // the glow copies are sized from CSS pixels, so their cost and softness do not grow with it
+  function size(w,h,cw,ch){W=w;H=h;['s','a','b','c','d','e','g'].forEach(function(k){var o=T[k];if(o){gl.deleteTexture(o.t);gl.deleteFramebuffer(o.f)}});
+    T.s=target(w,h);T.a=target(cw>>1,ch>>1);T.b=target(cw>>1,ch>>1);T.c=target(cw>>2,ch>>2);T.d=target(cw>>2,ch>>2);T.e=target(cw>>3,ch>>3);T.g=target(cw>>3,ch>>3)}
 
   function attr(p,name,b,n){var l=gl.getAttribLocation(p,name);if(l<0)return;gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,0,0)}
   var UC=new Map();function uni(p,n){var m=UC.get(p);if(!m){m={};UC.set(p,m)}return n in m?m[n]:(m[n]=gl.getUniformLocation(p,n))}
@@ -89,40 +91,43 @@
   function start(){var f=document.querySelector('.hero3d');if(!f)return[innerWidth/2,innerHeight/2];
     var r=f.getBoundingClientRect();var d=window.figShift?window.figShift():[0,0];return[r.left+r.width/2+d[0],r.top+scrollY+r.height/2+d[1]]}
 
-  var last=performance.now(),s=0,time=0,head=-1,sy=scrollY,VHs=innerHeight;
+  var last=performance.now(),s=0,time=0,head=-1,sy=scrollY,VHs=innerHeight,wasEmpty=false;
   (function frame(){
     // shortcut: draws at most 1 px per CSS px; the glow hides the rest
-    var k=(lite?Math.min(devicePixelRatio||1,1.25):Math.min(devicePixelRatio||1,1)),w=Math.max(8,Math.round(innerWidth*k));VHs=lite?Math.max(VHs,innerHeight):innerHeight;if(lite&&c.style.height!==VHs+'px')c.style.height=VHs+'px';var h=Math.max(8,Math.round(VHs*k));
-    if(c.width!==w||c.height!==h){c.width=w;c.height=h}
-    if(W!==w||H!==h)size(w,h);
+    requestAnimationFrame(frame);
+    var k=(lite?Math.min(devicePixelRatio||1,2):Math.min(devicePixelRatio||1,1)),w=Math.max(8,Math.round(innerWidth*k));VHs=lite?Math.max(VHs,innerHeight):innerHeight;if(lite&&c.style.height!==VHs+'px')c.style.height=VHs+'px';var h=Math.max(8,Math.round(VHs*k));
+    if(c.width!==w||c.height!==h){c.width=w;c.height=h;wasEmpty=false}
+    if(W!==w||H!==h)size(w,h,Math.max(16,innerWidth),Math.max(16,VHs));
     // the first screen belongs to the cross, so the flight starts as it scrolls away
     var h0=innerHeight*.6,max=Math.max(1,document.documentElement.scrollHeight-innerHeight-h0),want=Math.min(1,Math.max(0,(scrollY-h0)/max));var gap=want-s;s+=gap*(still.matches?1:.045);
     // fibres crawl slowly when the page rests and pick up while it scrolls
     var now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;
-    if(!still.matches)time+=dt*(.3+1.5*Math.min(1,Math.abs(gap)*40));var C=key(s);
+    // on a phone the resting drift is quicker, so the fibres visibly flow even when the page is not moving
+    if(!still.matches)time+=dt*((lite?.7:.3)+1.5*Math.min(1,Math.abs(gap)*40));var C=key(s);
     sy=lite?sy+(scrollY-sy)*.35:scrollY;if(Math.abs(scrollY-sy)<.5)sy=scrollY;var SYv=sy;
     var o=start();
     // nothing on the first screen; scrolling lets the fibres pour out of the figure and run ahead down the page
     var goal=o[1]+(scrollY>2?scrollY*2.5+innerHeight*.1:0);if(head<0||still.matches)head=goal;head+=(goal-head)*.05;
     var vh=VHs,y0=Math.max(o[1],SYv-vh*.25),y1=Math.max(y0+1,SYv+vh*1.25);
+    // first screen: no fibres have left the figure yet, so after one empty frame the GPU is left to the Spline figure
+    var empty=head<=o[1]+.5;if(empty&&wasEmpty)return;wasEmpty=empty;
     function set(p){[['T',time],['VW',innerWidth],['VH',vh],['SY',SYv],['Y0',y0],['Y1',y1],['YS',o[1]],['XS',o[0]],['HD',head]].forEach(function(x){gl.uniform1f(uni(p,x[0]),x[1])})}
     // 1) fibres and sparkles, added on top of each other so dense places burn bright
     gl.bindFramebuffer(gl.FRAMEBUFFER,T.s.f);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
     gl.useProgram(pLine);attr(pLine,'a',LA,4);attr(pLine,'u',LU,1);
-    set(pLine);gl.uniform1f(uni(pLine,'K'),.5);
+    set(pLine);gl.uniform1f(uni(pLine,'K'),.5*Math.max(1,k*.8));
     gl.drawArrays(gl.LINES,0,NL);
     gl.useProgram(pDot);attr(pDot,'a',DA,4);attr(pDot,'u',DU,1);
     set(pDot);gl.uniform1f(uni(pDot,'DPR'),k);
     gl.drawArrays(gl.POINTS,0,ND);
     gl.disable(gl.BLEND);
     // 2) glow and soft-focus copies
-    blur(T.s,T.a,1,0);blur(T.a,T.b,0,1);blur(T.b,T.c,1,0);blur(T.c,T.d,0,1);
+    blur(T.s,T.a,Math.max(1,k),0);blur(T.a,T.b,0,1);blur(T.b,T.c,1,0);blur(T.c,T.d,0,1);
     blur(T.d,T.e,1.5,0);blur(T.e,T.g,0,1.5);blur(T.g,T.e,1.5,0);blur(T.e,T.g,0,1.5);
     // 3) onto the page colour
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);quad(pOut);
     [[T.s,'S'],[T.d,'B'],[T.g,'W']].forEach(function(x,i){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x[0].t);gl.uniform1i(uni(pOut,x[1]),i)});
     gl.uniform1f(uni(pOut,'F'),C[1]);gl.uniform1f(uni(pOut,'G'),C[2]*(.85+.15*Math.sin(time*.7)));gl.drawArrays(gl.TRIANGLES,0,3);
-    requestAnimationFrame(frame);
   })();
 })();

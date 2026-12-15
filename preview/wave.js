@@ -89,11 +89,10 @@
   function start(){var f=document.querySelector('.hero3d');if(!f)return[innerWidth/2,innerHeight/2];
     var r=f.getBoundingClientRect();var d=window.figShift?window.figShift():[0,0];return[r.left+r.width/2+d[0],r.top+scrollY+r.height/2+d[1]]}
 
-  var last=performance.now(),s=0,time=0,head=-1;
+  var last=performance.now(),s=0,time=0,head=-1,sy=scrollY,VHs=innerHeight;
   (function frame(){
     // shortcut: draws at most 1 px per CSS px; the glow hides the rest
-    var now0=performance.now();if(lite&&now0-last<30){requestAnimationFrame(frame);return}
-    var k=Math.min(devicePixelRatio||1,1)*(lite?.5:1),w=Math.max(8,Math.round(innerWidth*k)),h=Math.max(8,Math.round(innerHeight*k));
+    var k=(lite?Math.min(devicePixelRatio||1,1.25):Math.min(devicePixelRatio||1,1)),w=Math.max(8,Math.round(innerWidth*k));VHs=lite?Math.max(VHs,innerHeight):innerHeight;if(lite&&c.style.height!==VHs+'px')c.style.height=VHs+'px';var h=Math.max(8,Math.round(VHs*k));
     if(c.width!==w||c.height!==h){c.width=w;c.height=h}
     if(W!==w||H!==h)size(w,h);
     // the first screen belongs to the cross, so the flight starts as it scrolls away
@@ -101,11 +100,12 @@
     // fibres crawl slowly when the page rests and pick up while it scrolls
     var now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;
     if(!still.matches)time+=dt*(.3+1.5*Math.min(1,Math.abs(gap)*40));var C=key(s);
+    sy=lite?sy+(scrollY-sy)*.35:scrollY;if(Math.abs(scrollY-sy)<.5)sy=scrollY;var SYv=sy;
     var o=start();
     // nothing on the first screen; scrolling lets the fibres pour out of the figure and run ahead down the page
     var goal=o[1]+(scrollY>2?scrollY*2.5+innerHeight*.1:0);if(head<0||still.matches)head=goal;head+=(goal-head)*.05;
-    var vh=innerHeight,y0=Math.max(o[1],scrollY-vh*.25),y1=Math.max(y0+1,scrollY+vh*1.25);
-    function set(p){[['T',time],['VW',innerWidth],['VH',vh],['SY',scrollY],['Y0',y0],['Y1',y1],['YS',o[1]],['XS',o[0]],['HD',head]].forEach(function(x){gl.uniform1f(uni(p,x[0]),x[1])})}
+    var vh=VHs,y0=Math.max(o[1],SYv-vh*.25),y1=Math.max(y0+1,SYv+vh*1.25);
+    function set(p){[['T',time],['VW',innerWidth],['VH',vh],['SY',SYv],['Y0',y0],['Y1',y1],['YS',o[1]],['XS',o[0]],['HD',head]].forEach(function(x){gl.uniform1f(uni(p,x[0]),x[1])})}
     // 1) fibres and sparkles, added on top of each other so dense places burn bright
     gl.bindFramebuffer(gl.FRAMEBUFFER,T.s.f);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);

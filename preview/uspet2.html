@@ -5,6 +5,8 @@
 <meta name="robots" content="noindex">
 <title>Успеть всё</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="modulepreload" href="https://unpkg.com/@splinetool/viewer@1.9.82/build/spline-viewer.js">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Unbounded:wght@400;500;600;700&display=swap">
 <style>
 /* Одна система для всех блоков: тёмный фон, Oswald в заголовках, Unbounded в акцентах, Manrope в тексте.
@@ -70,6 +72,7 @@ p{margin:0 0 1em}
 .hero .spl{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;opacity:0;pointer-events:none;transition:opacity .8s}
 .hero.spline .spl{pointer-events:auto}
 .hero.spline .spl{opacity:var(--fo,1)}
+.hero.spline .spl.on{transition:none}
 .hero .hero3d{visibility:hidden}
 /* nothing shows before her Spline scene: the plain title appears only if the scene can't load */
 .hero h1{opacity:0;transition:opacity .6s}
@@ -339,10 +342,32 @@ p{margin:0 0 1em}
 .glo::after{background:radial-gradient(90px 90px at var(--lx,-999px) var(--ly,-999px),rgb(255 255 255 / .9),transparent)}
 .glo i{position:absolute;inset:0;border-radius:inherit;filter:blur(12px)}
 .glo i::before{inset:-6px;padding:8px;background:radial-gradient(160px 160px at calc(var(--lx,-999px) + 6px) calc(var(--ly,-999px) + 6px),rgb(var(--gc)),transparent)}
+/* phones: no cursor, so the light circles each card by itself. It runs as a GPU animation (transform only): the rings and
+   their masks are painted once, and only the light spots slide under them, so the main thread and the painter stay free.
+   Before, three CSS variables per card were rewritten 30 times a second and every card on screen was repainted with its blur. */
+.glo-auto .glo{background:none}
+.glo-auto .glo::before,.glo-auto .glo::after,.glo-auto .glo>i{display:none}
+.glo-auto .glo>b{position:absolute;inset:0;border-radius:inherit}
+.glo-auto .glo>b>b{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+.glo-auto .glo .gr,.glo-auto .glo .gb>b{-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.glo-auto .glo .gr{padding:1.5px;overflow:hidden}
+.glo-auto .glo .gf{overflow:hidden}
+.glo-auto .glo .gb{filter:blur(12px)}
+.glo-auto .glo .gb>b{inset:-6px;padding:8px}
+.glo-auto .glo s{position:absolute;inset:0}
+.glo-auto .glo s::before{content:"";position:absolute;left:50%;top:50%;border-radius:50%}
+.glo-auto .glo .gr s::before{width:300px;height:300px;margin:-150px;background:radial-gradient(closest-side,rgb(255 255 255 / .9),transparent 60%),radial-gradient(closest-side,rgb(var(--gc)),transparent)}
+.glo-auto .glo .gb s::before{width:320px;height:320px;margin:-160px;background:radial-gradient(closest-side,rgb(var(--gc)),transparent)}
+.glo-auto .glo .gf s::before{width:400px;height:400px;margin:-200px;background:radial-gradient(closest-side,rgb(var(--gc) / .09),transparent)}
+.glo-auto .gl-live>.glo s{animation:glo-walk 23.6s linear infinite;animation-delay:var(--ph,0s)}
+@keyframes glo-walk{0.00%{transform:translate(47.0%,42.1%)}2.08%{transform:translate(45.4%,49.2%)}4.17%{transform:translate(40.7%,48.9%)}6.25%{transform:translate(33.2%,41.1%)}8.33%{transform:translate(23.5%,27.0%)}10.42%{transform:translate(12.2%,8.9%)}12.50%{transform:translate(0.0%,-10.6%)}14.58%{transform:translate(-12.2%,-28.5%)}16.67%{transform:translate(-23.5%,-42.1%)}18.75%{transform:translate(-33.2%,-49.2%)}20.83%{transform:translate(-40.7%,-48.9%)}22.92%{transform:translate(-45.4%,-41.1%)}25.00%{transform:translate(-47.0%,-27.0%)}27.08%{transform:translate(-45.4%,-8.9%)}29.17%{transform:translate(-40.7%,10.6%)}31.25%{transform:translate(-33.2%,28.5%)}33.33%{transform:translate(-23.5%,42.1%)}35.42%{transform:translate(-12.2%,49.2%)}37.50%{transform:translate(-0.0%,48.9%)}39.58%{transform:translate(12.2%,41.1%)}41.67%{transform:translate(23.5%,27.0%)}43.75%{transform:translate(33.2%,8.9%)}45.83%{transform:translate(40.7%,-10.6%)}47.92%{transform:translate(45.4%,-28.5%)}50.00%{transform:translate(47.0%,-42.1%)}52.08%{transform:translate(45.4%,-49.2%)}54.17%{transform:translate(40.7%,-48.9%)}56.25%{transform:translate(33.2%,-41.1%)}58.33%{transform:translate(23.5%,-27.0%)}60.42%{transform:translate(12.2%,-8.9%)}62.50%{transform:translate(0.0%,10.6%)}64.58%{transform:translate(-12.2%,28.5%)}66.67%{transform:translate(-23.5%,42.1%)}68.75%{transform:translate(-33.2%,49.2%)}70.83%{transform:translate(-40.7%,48.9%)}72.92%{transform:translate(-45.4%,41.1%)}75.00%{transform:translate(-47.0%,27.0%)}77.08%{transform:translate(-45.4%,8.9%)}79.17%{transform:translate(-40.7%,-10.6%)}81.25%{transform:translate(-33.2%,-28.5%)}83.33%{transform:translate(-23.5%,-42.1%)}85.42%{transform:translate(-12.2%,-49.2%)}87.50%{transform:translate(-0.0%,-48.9%)}89.58%{transform:translate(12.2%,-41.1%)}91.67%{transform:translate(23.5%,-27.0%)}93.75%{transform:translate(33.2%,-8.9%)}95.83%{transform:translate(40.7%,10.6%)}97.92%{transform:translate(45.4%,28.5%)}100.00%{transform:translate(47.0%,42.1%)}}
 .tgrid{padding-top:16px;padding-bottom:20px;margin-top:-12px;margin-bottom:-12px}
 [data-style="mine"] .calm .glo{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
-.wave{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.wavebox{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none;contain:strict}
+body{position:relative}
+/* the fibre canvas sits on the page (wave.js moves it with transform), so the browser scrolls it with the text */
+.wave{position:absolute;left:0;top:0;width:100%;height:150vh;display:block;will-change:transform}
 main,.foot{position:relative;z-index:1}
 
 /* visual layer: pictures made from her own numbers and quotes */
@@ -351,9 +376,16 @@ main,.foot{position:relative;z-index:1}
 .dgrid i{display:block;aspect-ratio:1;border-radius:50%;border:1.5px solid rgba(255,255,255,.22)}
 .dgrid i.w{background:var(--acc);border-color:var(--acc)}
 .sc .dgrid{gap:3px}.sc .dgrid i{border-width:1px}
-.sc .dgrid i.w{background:transparent;border-color:rgba(255,255,255,.22);transition:background .3s var(--ease),border-color .3s var(--ease);transition-delay:calc(var(--d) * 5ms + .35s)}
-.sc.open .dgrid i.w{background:var(--acc);border-color:var(--acc)}
-@media (hover:hover){.sc:hover .dgrid i.w{background:var(--acc);border-color:var(--acc)}}
+.sc .dgrid i.w{background:transparent;border-color:rgba(255,255,255,.22)}
+/* the dots fill column by column, as before, but as one wipe of a filled copy on the GPU (two opposite transforms in steps,
+   one step per column) instead of 106 separate colour transitions that restyled and repainted the card on every frame */
+.sc .dgrid{position:relative}
+.dwipe{position:absolute;inset:0;overflow:hidden;pointer-events:none;transform:translateX(-100%);transition:transform calc(var(--cols) * 35ms) steps(var(--cols),end) .35s}
+.dwipe>.dgrid{position:absolute;inset:0;transform:translateX(100%);transition:inherit}
+.dwipe i:not(.w){visibility:hidden}
+.sc .dwipe i.w{background:var(--acc);border-color:var(--acc)}
+.sc.open .dwipe,.sc.open .dwipe>.dgrid{transform:none}
+@media (hover:hover){.sc:hover .dwipe,.sc:hover .dwipe>.dgrid{transform:none}}
 .sc .dots figcaption{margin-top:12px;gap:28px}.sc .dots figcaption b{font-size:24px}
 .dots figcaption{display:flex;gap:40px;margin-top:22px;flex-wrap:wrap}
 .dots figcaption span,.nums span{display:flex;align-items:baseline;gap:10px;font:500 14px var(--head);text-transform:uppercase;letter-spacing:.1em;color:#9a9a9a}
@@ -467,6 +499,11 @@ main,.foot{position:relative;z-index:1}
   .sc .face{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .rv-on .rv{transform:translateY(14px);transition-duration:.38s;transition-delay:calc(var(--i,0) * 40ms)}
   .rv-on .rv.seen{transform:none}
+}
+
+/* мобилка, круг 5 (производительность): кнопка «наверх» без размытия фона под ней (оно пересчитывалось на каждом кадре прокрутки) */
+@media (max-width:900px){
+  .up{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(28,28,28,.88)}
 }
 </style>
 
@@ -640,7 +677,6 @@ main,.foot{position:relative;z-index:1}
 <a class="up" href="#top" aria-label="Наверх"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 17V3M5 8l5-5 5 5"/></svg></a>
 
 <script src="wave.js"></script>
-<script src="fig3d.js"></script>
 <script type="module" src="https://unpkg.com/@splinetool/viewer@1.9.82/build/spline-viewer.js"></script>
 <script>
   // Natali's Spline figure, loaded the same way as on her published site; the built-in glass cross shows until it is ready
@@ -684,14 +720,23 @@ main,.foot{position:relative;z-index:1}
     m0=meshes().map(function(o){var q=o.matrixWorld.elements;return {o:o,p:[q[12],q[13],q[14]]}});
       // no dragging or panning of the camera: a stray trackpad gesture used to push the title out of view
       var o=v._spline._controls&&v._spline._controls.orbitControls;if(o){o.enablePan=false;o.enableRotate=false;o.enableZoom=false}v.parentElement.classList.add('spline')});addEventListener('resize',fit);
-    var fade=function(){var h=v.parentElement.clientHeight||1;v.parentElement.style.setProperty('--fo',Math.max(0,Math.min(1,1-(scrollY-h*.25)/(h*.45))).toFixed(3))};addEventListener('scroll',fade,{passive:true});fade();
+    // the figure fades as the first screen scrolls away. The hero's height is read on resize only (not on every scroll event),
+    // the value is written on the viewer itself (one element restyled, not the whole first screen), and only when it changes.
+    // Once the figure has faded (on a phone: half faded), the scene stops drawing: before, it kept rendering the invisible
+    // glass at full cost right when the fibres start, and the two fought for the phone's GPU.
+    var hh=0,fo=-1,vis=true,seen=true,cut=lite?.45:.01;
+    function run(){var a=v._spline;if(!a)return;var on=seen&&fo>cut;if(on===vis)return;vis=on;on?a.play&&a.play():a.stop&&a.stop()}
+    var fade=function(){if(!hh)hh=v.parentElement.clientHeight||1;var f=Math.round(Math.max(0,Math.min(1,1-(scrollY-hh*.25)/(hh*.45)))*100)/100;
+      if(f!==fo){fo=f;v.style.setProperty('--fo',f)}run()};
+    addEventListener('scroll',fade,{passive:true});addEventListener('resize',function(){hh=0;fade()});fade();
+    v.addEventListener('load-complete',function(){vis=true;run();setTimeout(function(){v.classList.add('on')},900)});
     setTimeout(function(){if(!v.parentElement.classList.contains('spline'))v.parentElement.classList.add('nospl')},7000);
-    var seen=true;new IntersectionObserver(function(es){seen=es[0].isIntersecting;var a=v._spline;if(a)seen?a.play&&a.play():a.stop&&a.stop()}).observe(v);
+    new IntersectionObserver(function(es){seen=es[0].isIntersecting;run()}).observe(v);
     // no cursor on a phone, so the figure would stand still: a slow invisible "cursor" circles the screen and the figure follows it.
     // A real touch takes over for a few seconds.
     if(matchMedia('(hover: none), (pointer: coarse)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
       var touched=0,pl=0;addEventListener('pointerdown',function(e){if(e.isTrusted)touched=performance.now()},{passive:true});
-      (function walk(now){requestAnimationFrame(walk);if(!seen||!v._spline||now-touched<4000||now-pl<30)return;pl=now;
+      (function walk(now){requestAnimationFrame(walk);if(!vis||!v._spline||now-touched<4000||now-pl<30)return;pl=now;
         var cv=v.shadowRoot&&v.shadowRoot.querySelector('canvas');if(!cv)return;var r=cv.getBoundingClientRect(),t=now/1000;
         cv.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,composed:true,pointerType:'mouse',isPrimary:true,
           clientX:r.left+r.width*(.5+.26*Math.sin(t*.45)),clientY:r.top+r.height*(.5+.22*Math.sin(t*.7+1))}))})(0)}
@@ -711,7 +756,7 @@ main,.foot{position:relative;z-index:1}
   window.addEventListener('message',function(e){var d=e.data||{};if(d.go){var t=document.querySelector(d.go);if(t)t.scrollIntoView()}['style','pal','align'].forEach(function(k){if(d[k])root.dataset[k]=d[k]})});
 
   // 3D figures: one material, colour follows the palette
-  $('canvas[data-fig]:not(.hero3d)').forEach(function(c){
+  if(window.fig3d)$('canvas[data-fig]:not(.hero3d)').forEach(function(c){
     var ok=false;
     var g0=c.dataset.geo?c.dataset.geo.split(',').map(Number):null,gg=g0&&g0.slice();
     if(gg&&c.classList.contains('ghc')){var fitg=function(){gg[0]=g0[0]*Math.min(1,c.clientWidth/c.clientHeight/3.7)};fitg();addEventListener('resize',fitg)}
@@ -736,12 +781,22 @@ main,.foot{position:relative;z-index:1}
       var dy=scrollY-lastY;if(Math.abs(dy)>6){if(scrollY<innerHeight*.6||dy>0)nav.classList.remove('show');else nav.classList.add('show');lastY=scrollY}
       atTop=scrollY<innerHeight*.6;if(atTop)nav.classList.remove('show');
     }else{var t=scrollY<innerHeight*.6;if(t!==atTop){atTop=t;clearTimeout(navT);navT=0;nav.classList.toggle('show',t)}}
-    var cur='';secs.forEach(function(s){if(s.getBoundingClientRect().top<innerHeight*.4)cur=s.id});
+    }
+  // the current block is the last one whose top has passed 40% of the screen; an IntersectionObserver tells which,
+  // so scrolling no longer measures every section (that forced a layout on each scroll event)
+  var above=new Set();function mark(){var cur='';secs.forEach(function(s){if(above.has(s))cur=s.id});
     if(cur!==cur0){cur0=cur;links.forEach(function(a){var on=a.getAttribute('href')==='#'+cur;a.classList.toggle('on',on);
       if(on&&mobQ.matches)nav.scrollTo({left:a.offsetLeft-(nav.clientWidth-a.offsetWidth)/2,behavior:'smooth'})})}}
+  // the observed area is the top 40% of the screen: a section enters it when its top passes that line
+  if('IntersectionObserver' in window){var secIO=new IntersectionObserver(function(es){es.forEach(function(e){var line=e.rootBounds?e.rootBounds.bottom:innerHeight*.4;
+      if(e.boundingClientRect.top<line+1)above.add(e.target);else above.delete(e.target)});mark()},{rootMargin:'0px 0px -60% 0px'});
+    secs.forEach(function(sec){secIO.observe(sec)})}
   addEventListener('scroll',onScroll,{passive:true});atTop=!mobQ.matches;onScroll();if(!mobQ.matches)nav.classList.add('show')
 
   // statistics cards
+  // filled copy of the dot grid that the wipe reveals (see .dwipe)
+  $('.sc .dgrid').forEach(function(g){var w=document.createElement('div');w.className='dwipe';w.setAttribute('aria-hidden','true');
+    var c=g.cloneNode(true);w.appendChild(c);g.appendChild(w);g.style.setProperty('--cols',Math.ceil(g.querySelectorAll(':scope>i').length/7))});
   // each face has its own arrow so it turns with the card; only the visible one is focusable
   $('.sc .go').forEach(function(b){b.addEventListener('click',function(){
     var c=b.closest('.sc'),open=!c.classList.contains('open');c.classList.toggle('open',open);
@@ -844,29 +899,33 @@ main,.foot{position:relative;z-index:1}
   // purple -> pink -> white across the screen width (the demo's yellow end is white here)
   var stops=[[150,90,255],[255,126,185],[255,255,255]];
   var x=-1e4,y=-1e4,raf=0,root=document.documentElement;
+  // cards on screen (plus a margin); only these are measured and repainted, not all 37
+  var vis=new Set(),off=[];
+  if('IntersectionObserver' in window){var vio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)vis.add(e.target);else{vis.delete(e.target);off.push(e.target)}})},{rootMargin:'300px 0px'});cards.forEach(function(c){vio.observe(c)})}
+  else cards.forEach(function(c){vis.add(c)});
   function paint(){raf=0;
+    off.forEach(function(c){var g=glo.get(c);if(g.style.getPropertyValue('--lx')!=='-999px'){g.style.setProperty('--lx','-999px');g.style.setProperty('--ly','-999px')}});off=[];
+    var list=[];vis.forEach(function(c){list.push(c)});
     var t=Math.max(0,Math.min(1,x/innerWidth))*2,i=t<1?0:1,f=t-i,a=stops[i],b=stops[i+1];
     root.style.setProperty('--gc',a.map(function(v,k){return Math.round(v+(b[k]-v)*f)}).join(' '));
-    var rs=cards.map(function(c){return c.getBoundingClientRect()});
-    cards.forEach(function(c,i){var r=rs[i];
+    var rs=list.map(function(c){return c.getBoundingClientRect()});
+    list.forEach(function(c,i){var r=rs[i];
       if(x<r.left-260||x>r.right+260||y<r.top-260||y>r.bottom+260){var g=glo.get(c);if(g.style.getPropertyValue('--lx')!=='-999px'){g.style.setProperty('--lx','-999px');g.style.setProperty('--ly','-999px')}return}
       var g2=glo.get(c);g2.style.setProperty('--lx',(x-r.left)+'px');g2.style.setProperty('--ly',(y-r.top)+'px')})}
   function ask(){if(!raf)raf=requestAnimationFrame(paint)}
   if(matchMedia('(hover: none), (pointer: coarse)').matches){
     // no cursor on a phone: each card on screen has its own light that slowly circles it and changes colour.
-    // Only cards in view are touched, about 30 times a second, so scrolling stays smooth.
-    var live=new Set(),seed=new Map(),last=0,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    cards.forEach(function(c,i){seed.set(c,i*1.7%6.283)});
-    var sz=new Map();addEventListener('resize',function(){sz.clear()});
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){live.add(e.target);sz.set(e.target,[e.boundingClientRect.width,e.boundingClientRect.height])}else live.delete(e.target)});if(live.size&&!raf)raf=requestAnimationFrame(drift)});
-    cards.forEach(function(c){io.observe(c)});
+    // The circling is a CSS animation on the GPU (see .glo-auto); only the colour is updated here, 4 times a second,
+    // and only for the cards that are on screen.
+    root.classList.add('glo-auto');
+    var live=new Set(),still=matchMedia('(prefers-reduced-motion: reduce)').matches,tick=0;
+    cards.forEach(function(c,i){var g=glo.get(c),ph=i*1.7%6.283;g.style.setProperty('--ph',(-ph/6.283*23.6).toFixed(2)+'s');
+      g.insertAdjacentHTML('beforeend','<b class="gf"><s></s></b><b class="gb"><b><s></s></b></b><b class="gr"><s></s></b>');g._ph=ph});
     var mix=function(t){t=((t%3)+3)%3;var i=Math.floor(t),f=t-i;f=f*f*(3-2*f);var a=stops[i],b=stops[(i+1)%3];return a.map(function(v,k){return Math.round(v+(b[k]-v)*f)}).join(' ')};
-    function drift(now){raf=0;if(!live.size)return;raf=requestAnimationFrame(drift);if(now-last<32)return;last=now;
-      var t=still?0:now/1000;
-      live.forEach(function(c){var ph=seed.get(c),g=glo.get(c),d=sz.get(c);if(!d){d=[c.offsetWidth,c.offsetHeight];sz.set(c,d)}var w=d[0],h=d[1];
-        g.style.setProperty('--lx',(w*(.5+.47*Math.cos(t*.55+ph))).toFixed(1)+'px');
-        g.style.setProperty('--ly',(h*(.5+.5*Math.sin(t*.8+ph*1.3))).toFixed(1)+'px');
-        g.style.setProperty('--gc',mix(t*.18+ph))})}
+    function colour(){var t=still?0:performance.now()/1000;live.forEach(function(c){var g=glo.get(c);g.style.setProperty('--gc',mix(t*.18+g._ph))})}
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('gl-live',e.isIntersecting);if(e.isIntersecting)live.add(e.target);else live.delete(e.target)});
+      colour();if(live.size&&!tick&&!still)tick=setInterval(function(){if(!live.size){clearInterval(tick);tick=0;return}if(!document.hidden)colour()},250)});
+    cards.forEach(function(c){io.observe(c)});
     return}
   addEventListener('pointermove',function(e){if(!e.isTrusted)return;x=e.clientX;y=e.clientY;ask()},{passive:true});
   addEventListener('pointerdown',function(e){x=e.clientX;y=e.clientY;ask()},{passive:true});

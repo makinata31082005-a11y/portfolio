@@ -2,10 +2,15 @@
 // A bundle of thin glowing fibres that comes out of the hero figure and runs down the whole page;
 // the fibres roll over each other, carry sparkles and glow (bloom), and go soft in places.
 (function(){
-  var c=document.createElement('canvas');c.className='wave';c.setAttribute('aria-hidden','true');
-  document.body.insertBefore(c,document.body.firstChild);
-  var gl=c.getContext('webgl',{alpha:false,antialias:true,premultipliedAlpha:false});
-  if(!gl){c.remove();return}
+  // The canvas is not pinned to the screen any more: it sits on the page, a little taller than the screen,
+  // and the browser scrolls it together with the text on its own thread. So the fibres stay glued to the page
+  // even in a frame where the phone is busy, and the GPU redraws them only ~30 times a second for their slow drift.
+  var box=document.createElement('div');box.className='wavebox';box.setAttribute('aria-hidden','true');
+  var c=document.createElement('canvas');c.className='wave';box.appendChild(c);
+  document.body.insertBefore(box,document.body.firstChild);
+  // no MSAA: the fibres are drawn into textures first, so a multisampled screen buffer only cost memory and a resolve per frame
+  var gl=c.getContext('webgl',{alpha:false,antialias:false,premultipliedAlpha:false,depth:false,stencil:false,powerPreference:'high-performance'});
+  if(!gl){box.remove();return}
   var still=matchMedia('(prefers-reduced-motion: reduce)');
   // phones and tablets: lighter bundle, half-resolution buffer and 30 fps, so scrolling stays smooth
   var lite=matchMedia('(max-width: 900px), (pointer: coarse)').matches;
@@ -17,7 +22,7 @@
   // the bundle is laid along the page: it comes out of the hero figure and runs down to the bottom,
   // swinging right, left, right, so scrolling travels along it. Page px, y measured down the document.
   var CURVE=[
-  'uniform float T,VW,VH,SY,Y0,Y1,YS,XS,HD;',
+  'uniform float T,VW,VH,CH,SY,Y0,Y1,YS,XS,HD;',
   // HD: how far down the page the fibres have flowed out of the figure so far
   'float out_(float y){return smoothstep(HD,HD-VH*.3,y);}',
   'float ramp(float y){return smoothstep(YS,YS+VH*1.2,y);}',
@@ -27,7 +32,7 @@
   // every fibre keeps its own lane (no twisting round an axis); slow waves run down it, so the strands flow
   ' float lane=a.y*cos(a.z)+.22*sin(q*1.3+a.w*6.-T*.35),w=wd(y);',
   ' return vec2(px(y),y)+n*w*(lane+.1*sin(q*3.5-T*.9+a.w*4.)*ramp(y)+.03*sin(q*7.-T*1.2+a.w*20.));}',
-  'vec4 clip(vec2 p){return vec4(p.x/VW*2.-1.,1.-(p.y-SY)/VH*2.,0.,1.);}'].join('\n');
+  'vec4 clip(vec2 p){return vec4(p.x/VW*2.-1.,1.-(p.y-SY)/CH*2.,0.,1.);}'].join('\n');
 
   var pLine=prog(['attribute vec4 a;attribute float u;',CURVE,'varying float vI;varying float vC;',
   'void main(){float y=mix(Y0,Y1,u);gl_Position=clip(fibre(y,a));float q=(y-YS)/VH;',
@@ -58,10 +63,10 @@
 
   // geometry: fibres as line pairs along u, sparkles as points
   function rnd(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-  var R=rnd(7),NF=lite?110:170,NS=lite?140:230,la=[],lu=[];
+  var R=rnd(7),NF=lite?110:170,NS=lite?170:260,la=[],lu=[];
   for(var i=0;i<NF;i++){var A=[Math.sqrt(R())*(R()<.15?1.35:1),R()*6.283,R()*6.283,R()];
     for(var k=0;k<NS-1;k++){[k,k+1].forEach(function(j){la.push(0,A[0],A[1],A[3]);lu.push(j/(NS-1))})}}
-  var da=[],du=[];for(var m=0;m<(lite?700:1400);m++){da.push(0,Math.sqrt(R()),R()*6.283,R());du.push(R())}
+  var da=[],du=[];for(var m=0;m<(lite?840:1600);m++){da.push(0,Math.sqrt(R()),R()*6.283,R());du.push(R())}
   function buf(d){var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);return b}
   var LA=buf(la),LU=buf(lu),DA=buf(da),DU=buf(du),QB=buf([-1,-1,3,-1,-1,3]),NL=lu.length,ND=du.length;
 
@@ -77,7 +82,7 @@
   function size(w,h,cw,ch){W=w;H=h;['s','a','b','c','d','e','g'].forEach(function(k){var o=T[k];if(o){gl.deleteTexture(o.t);gl.deleteFramebuffer(o.f)}});
     T.s=target(w,h);T.a=target(cw>>1,ch>>1);T.b=target(cw>>1,ch>>1);T.c=target(cw>>2,ch>>2);T.d=target(cw>>2,ch>>2);T.e=target(cw>>3,ch>>3);T.g=target(cw>>3,ch>>3)}
 
-  function attr(p,name,b,n){var l=gl.getAttribLocation(p,name);if(l<0)return;gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,0,0)}
+  var AC=new Map();function attr(p,name,b,n){var key=name,m=AC.get(p);if(!m){m={};AC.set(p,m)}var l=key in m?m[key]:(m[key]=gl.getAttribLocation(p,name));if(l<0)return;gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,0,0)}
   var UC=new Map();function uni(p,n){var m=UC.get(p);if(!m){m={};UC.set(p,m)}return n in m?m[n]:(m[n]=gl.getUniformLocation(p,n))}
   function quad(p){gl.useProgram(p);attr(p,'p',QB,2)}
   function blur(src,dst,dx,dy){gl.bindFramebuffer(gl.FRAMEBUFFER,dst.f);gl.viewport(0,0,dst.w,dst.h);quad(pBlur);
@@ -99,27 +104,45 @@
   function judge(dtms){ema+=(Math.min(dtms,100)-ema)*.08;if(ema>22)slow+=dtms;else slow=Math.max(0,slow-dtms*.5);
     if(slow>1000&&Q<2){Q++;slow=0;ema=16}}
 
-  var last=performance.now(),s=0,time=0,head=-1,sy=scrollY,VHs=innerHeight,wasEmpty=false;
-  (function frame(){
-    // shortcut: draws at most 1 px per CSS px; the glow hides the rest
+  // page height, kept up to date without reading layout every frame
+  var docH=document.documentElement.scrollHeight;
+  function measure(){docH=document.documentElement.scrollHeight}
+  if(window.ResizeObserver)new ResizeObserver(measure).observe(document.body);addEventListener('load',measure);
+  // how much taller than the screen the canvas is: the margin lets the browser scroll it between redraws
+  var BUF=lite?1.4:1.3,FPS=lite?30:60;
+  var last=performance.now(),lastRaf=last,lastDraw=0,s=0,time=0,head=-1,VHs=innerHeight,wasEmpty=false,A=0,CHc=0,cssH='',cssY='';
+  (function frame(now){
     requestAnimationFrame(frame);
-    var k=(lite?Math.min(devicePixelRatio||1,[2,1.5,1.5][Q]):Math.min(devicePixelRatio||1,1)),w=Math.max(8,Math.round(innerWidth*k));VHs=lite?Math.max(VHs,innerHeight):innerHeight;if(lite&&c.style.height!==VHs+'px')c.style.height=VHs+'px';var h=Math.max(8,Math.round(VHs*k));
-    if(c.width!==w||c.height!==h){c.width=w;c.height=h;wasEmpty=false}
-    if(W!==w||H!==h)size(w,h,Math.max(16,innerWidth),Math.max(16,VHs));
+    now=now||performance.now();
+    if(!document.hidden&&!wasEmpty)judge(now-lastRaf);lastRaf=now;
+    VHs=lite?Math.max(VHs,innerHeight):innerHeight;
+    var vh=VHs,SYv=scrollY,CH=Math.round(vh*BUF);
+    // the drawn strip still covers the screen? then the browser's own scrolling keeps it in place, and the
+    // fibres only need a fresh picture for their drift, ~30 times a second on a phone
+    var covered=CH===CHc&&SYv>=A-1&&SYv+innerHeight<=A+CH+1;
+    if(covered&&now-lastDraw<1000/FPS-4)return;
+    lastDraw=now;
+    var dt=Math.min(.1,(now-last)/1000);last=now;
+    // ease toward the scroll position by elapsed time, so the motion is the same at 30 or 60 redraws a second
+    var e60=function(r){return 1-Math.pow(1-r,dt*60)};
     // the first screen belongs to the cross, so the flight starts as it scrolls away
-    var h0=innerHeight*.6,max=Math.max(1,document.documentElement.scrollHeight-innerHeight-h0),want=Math.min(1,Math.max(0,(scrollY-h0)/max));var gap=want-s;s+=gap*(still.matches?1:.045);
+    var h0=innerHeight*.6,max=Math.max(1,docH-innerHeight-h0),want=Math.min(1,Math.max(0,(SYv-h0)/max));var gap=want-s;s+=gap*(still.matches?1:e60(.045));
     // fibres crawl slowly when the page rests and pick up while it scrolls
-    var now=performance.now(),dt=Math.min(.1,(now-last)/1000);if(!document.hidden&&!wasEmpty)judge(now-last);last=now;
-    // on a phone the resting drift is quicker, so the fibres visibly flow even when the page is not moving
     if(!still.matches)time+=dt*((lite?.7:.3)+1.5*Math.min(1,Math.abs(gap)*40));var C=key(s);
-    var SYv=scrollY;  // fibres move exactly with the page, frame by frame, no catching up
     var o=start();
     // nothing on the first screen; scrolling lets the fibres pour out of the figure and run ahead down the page
-    var goal=o[1]+(scrollY>2?scrollY*2.5+innerHeight*.1:0);if(head<0||still.matches)head=goal;head+=(goal-head)*(lite?.14:.05);
-    var vh=VHs,y0=Math.max(o[1],SYv-vh*.25),y1=Math.max(y0+1,SYv+vh*1.25);
+    var goal=o[1]+(SYv>2?SYv*2.5+innerHeight*.1:0);if(head<0||still.matches)head=goal;head+=(goal-head)*e60(lite?.14:.05);
     // first screen: no fibres have left the figure yet, so after one empty frame the GPU is left to the Spline figure
     var empty=head<=o[1]+.5;if(empty&&wasEmpty)return;wasEmpty=empty;
-    function set(p){[['T',time],['VW',innerWidth],['VH',vh],['SY',SYv],['Y0',y0],['Y1',y1],['YS',o[1]],['XS',o[0]],['HD',head]].forEach(function(x){gl.uniform1f(uni(p,x[0]),x[1])})}
+    // place the strip around the screen (centred), never past the end of the page
+    A=Math.max(0,Math.min(SYv-(CH-vh)/2,Math.max(0,docH-CH)));A=Math.round(A);CHc=CH;
+    var k=(lite?Math.min(devicePixelRatio||1,[2,1.5,1.5][Q]):Math.min(devicePixelRatio||1,1)),w=Math.max(8,Math.round(innerWidth*k)),h=Math.max(8,Math.round(CH*k));
+    if(cssH!==CH+'px'){cssH=CH+'px';c.style.height=cssH}
+    var ty='translate3d(0,'+A+'px,0)';if(cssY!==ty){cssY=ty;c.style.transform=ty}
+    if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+    if(W!==w||H!==h)size(w,h,Math.max(16,innerWidth),Math.max(16,CH));
+    var y0=Math.max(o[1],A-vh*.15),y1=Math.max(y0+1,A+CH+vh*.15);
+    function set(p){[['T',time],['VW',innerWidth],['VH',vh],['CH',CH],['SY',A],['Y0',y0],['Y1',y1],['YS',o[1]],['XS',o[0]],['HD',head]].forEach(function(x){gl.uniform1f(uni(p,x[0]),x[1])})}
     // 1) fibres and sparkles, added on top of each other so dense places burn bright
     gl.bindFramebuffer(gl.FRAMEBUFFER,T.s.f);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);

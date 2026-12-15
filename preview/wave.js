@@ -88,26 +88,34 @@
   function key(s){var i=0;while(i<KEYS.length-2&&s>KEYS[i+1][0])i++;var a=KEYS[i],b=KEYS[i+1],t=Math.min(1,Math.max(0,(s-a[0])/(b[0]-a[0])));
     t=t*t*(3-2*t);return a.map(function(x,j){return x+(b[j]-x)*t})}
   // where the bundle starts: the middle of the hero figure, in page px
-  function start(){var f=document.querySelector('.hero3d');if(!f)return[innerWidth/2,innerHeight/2];
-    var r=f.getBoundingClientRect();var d=window.figShift?window.figShift():[0,0];return[r.left+r.width/2+d[0],r.top+scrollY+r.height/2+d[1]]}
+  // the figure's box is measured only on load and resize, not every frame, so the fibres never force the page to re-layout
+  var fig=null,figAt=0;function figBox(){var f=document.querySelector('.hero3d');if(!f)return null;var r=f.getBoundingClientRect();return [r.left+r.width/2,r.top+scrollY+r.height/2]}
+  addEventListener('resize',function(){fig=null});addEventListener('load',function(){fig=null});
+  function start(){var now=performance.now();if(!fig||now-figAt>4000){fig=figBox();figAt=now}if(!fig)return[innerWidth/2,innerHeight/2];
+    var d=window.figShift?window.figShift():[0,0];return[fig[0]+d[0],fig[1]+d[1]]}
+  // quality steps down by itself if this device can't keep up (frames slower than ~45 fps for a second):
+  // fewer pixels and fewer fibres, but the same picture and the same motion
+  var Q=0,ema=16,slow=0;
+  function judge(dtms){ema+=(Math.min(dtms,100)-ema)*.08;if(ema>22)slow+=dtms;else slow=Math.max(0,slow-dtms*.5);
+    if(slow>1000&&Q<2){Q++;slow=0;ema=16}}
 
   var last=performance.now(),s=0,time=0,head=-1,sy=scrollY,VHs=innerHeight,wasEmpty=false;
   (function frame(){
     // shortcut: draws at most 1 px per CSS px; the glow hides the rest
     requestAnimationFrame(frame);
-    var k=(lite?Math.min(devicePixelRatio||1,2):Math.min(devicePixelRatio||1,1)),w=Math.max(8,Math.round(innerWidth*k));VHs=lite?Math.max(VHs,innerHeight):innerHeight;if(lite&&c.style.height!==VHs+'px')c.style.height=VHs+'px';var h=Math.max(8,Math.round(VHs*k));
+    var k=(lite?Math.min(devicePixelRatio||1,[2,1.5,1.5][Q]):Math.min(devicePixelRatio||1,1)),w=Math.max(8,Math.round(innerWidth*k));VHs=lite?Math.max(VHs,innerHeight):innerHeight;if(lite&&c.style.height!==VHs+'px')c.style.height=VHs+'px';var h=Math.max(8,Math.round(VHs*k));
     if(c.width!==w||c.height!==h){c.width=w;c.height=h;wasEmpty=false}
     if(W!==w||H!==h)size(w,h,Math.max(16,innerWidth),Math.max(16,VHs));
     // the first screen belongs to the cross, so the flight starts as it scrolls away
     var h0=innerHeight*.6,max=Math.max(1,document.documentElement.scrollHeight-innerHeight-h0),want=Math.min(1,Math.max(0,(scrollY-h0)/max));var gap=want-s;s+=gap*(still.matches?1:.045);
     // fibres crawl slowly when the page rests and pick up while it scrolls
-    var now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;
+    var now=performance.now(),dt=Math.min(.1,(now-last)/1000);if(!document.hidden&&!wasEmpty)judge(now-last);last=now;
     // on a phone the resting drift is quicker, so the fibres visibly flow even when the page is not moving
     if(!still.matches)time+=dt*((lite?.7:.3)+1.5*Math.min(1,Math.abs(gap)*40));var C=key(s);
-    sy=lite?sy+(scrollY-sy)*.35:scrollY;if(Math.abs(scrollY-sy)<.5)sy=scrollY;var SYv=sy;
+    var SYv=scrollY;  // fibres move exactly with the page, frame by frame, no catching up
     var o=start();
     // nothing on the first screen; scrolling lets the fibres pour out of the figure and run ahead down the page
-    var goal=o[1]+(scrollY>2?scrollY*2.5+innerHeight*.1:0);if(head<0||still.matches)head=goal;head+=(goal-head)*.05;
+    var goal=o[1]+(scrollY>2?scrollY*2.5+innerHeight*.1:0);if(head<0||still.matches)head=goal;head+=(goal-head)*(lite?.14:.05);
     var vh=VHs,y0=Math.max(o[1],SYv-vh*.25),y1=Math.max(y0+1,SYv+vh*1.25);
     // first screen: no fibres have left the figure yet, so after one empty frame the GPU is left to the Spline figure
     var empty=head<=o[1]+.5;if(empty&&wasEmpty)return;wasEmpty=empty;
@@ -117,14 +125,14 @@
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
     gl.useProgram(pLine);attr(pLine,'a',LA,4);attr(pLine,'u',LU,1);
     set(pLine);gl.uniform1f(uni(pLine,'K'),.5*Math.max(1,k*.8));
-    gl.drawArrays(gl.LINES,0,NL);
+    var nf=Math.round(NF*[1,.8,.6][Q]);gl.drawArrays(gl.LINES,0,nf*(NS-1)*2);
     gl.useProgram(pDot);attr(pDot,'a',DA,4);attr(pDot,'u',DU,1);
     set(pDot);gl.uniform1f(uni(pDot,'DPR'),k);
-    gl.drawArrays(gl.POINTS,0,ND);
+    gl.drawArrays(gl.POINTS,0,Math.round(ND*[1,.8,.6][Q]));
     gl.disable(gl.BLEND);
     // 2) glow and soft-focus copies
     blur(T.s,T.a,Math.max(1,k),0);blur(T.a,T.b,0,1);blur(T.b,T.c,1,0);blur(T.c,T.d,0,1);
-    blur(T.d,T.e,1.5,0);blur(T.e,T.g,0,1.5);blur(T.g,T.e,1.5,0);blur(T.e,T.g,0,1.5);
+    blur(T.d,T.e,1.5,0);blur(T.e,T.g,0,1.5);if(Q<1){blur(T.g,T.e,1.5,0);blur(T.e,T.g,0,1.5)}
     // 3) onto the page colour
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);quad(pOut);
     [[T.s,'S'],[T.d,'B'],[T.g,'W']].forEach(function(x,i){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x[0].t);gl.uniform1i(uni(pOut,x[1]),i)});

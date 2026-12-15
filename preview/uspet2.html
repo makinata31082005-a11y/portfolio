@@ -465,7 +465,7 @@ main,.foot{position:relative;z-index:1}
   .nav.show,.nav:focus-within{transform:none}
   .nav a{flex:none}
   .sc .face{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .rv-on .rv{transform:translateY(16px);transition-duration:.45s;transition-delay:calc(var(--i,0) * 50ms)}
+  .rv-on .rv{transform:translateY(14px);transition-duration:.38s;transition-delay:calc(var(--i,0) * 40ms)}
   .rv-on .rv.seen{transform:none}
 }
 </style>
@@ -661,19 +661,18 @@ main,.foot{position:relative;z-index:1}
       if(!n)return [0,0];var dx=(e[0]-s[0])/n*v.clientWidth/2,dy=-(e[1]-s[1])/n*v.clientHeight/2;
       return isFinite(dx+dy)?[dx,dy]:[0,0]}catch(x){return [0,0]}};
     // phones held upright: the title is set in two lines (УСПЕТЬ / ВСЁ), so the scene stands vertically on the screen
-    var txt=null,one=null,two=null,base=null,lines=1,tw=415,th=415*.21;
+    // upright phone screen (by the window, not the figure's box): title in two lines, УСПЕТЬ over ВСЁ.
+    // Sizes of her title at zoom 1, in CSS px: one line 415 x 87, two lines 260 x 178 (measured in her scene).
+    var txt=null,lines=1;
+    function upright(){return innerWidth<=900&&innerHeight>innerWidth*1.15}
     function textMesh(){if(txt)return txt;try{v._spline._scene.traverse(function(o){if(!txt&&o.isMesh&&o.name==='Text'&&o.geometry&&o.geometry.setText)txt=o})}catch(e){}return txt}
-    function box(g){g.computeBoundingBox();var b=g.boundingBox;return [b.max.x-b.min.x,b.max.y-b.min.y]}
-    function cur(g){var tv=g.userData.parameters.text;return String((typeof tv==='string'?tv:tv&&tv.textValue)||'')}
-    function measure(g){var b=box(g);if(base){tw=415*b[0]/base[0];th=415*.21*b[1]/base[1]}}
-    function setLines(n){var m=textMesh();if(!m)return Promise.resolve();var g=m.geometry,t=cur(g);
-      if(!one){if(t.indexOf('\n')>=0)return Promise.resolve();one=t||'успеть всё';two=one.replace(' ','\n');base=box(g)}
-      var want=n===2?two:one;lines=n;if(t===want){measure(g);return Promise.resolve()}
-      return g.setText(want).then(function(){measure(g);v._spline.requestRender&&v._spline.requestRender()})}
+    function setLines(n){var m=textMesh();if(!m)return;var g=m.geometry,tv=g.userData.parameters.text,t=String((typeof tv==='string'?tv:tv&&tv.textValue)||'успеть всё');
+      var want=n===2?t.replace(/\s+/,'\n'):t.replace(/\n/,' ');lines=n;if(t!==want)g.setText(want).then(function(){v._spline.requestRender&&v._spline.requestRender()},function(){})}
     var z0=0,fit=function(){var c=v._spline&&v._spline._camera;if(!c)return;if(!z0)z0=c.zoom;var W=v.clientWidth,H=v.clientHeight;
-      // title ~57% of the width on a computer, ~88% on a phone, and never taller than the first screen allows
-      setLines(W<=900&&H>W*1.05?2:1).catch(function(){}).then(function(){
-        v._spline.setZoom(z0*Math.min(W*(W<=900?.88:.57)/tw,H*(lines===2?.62:.23)/th))})};
+      if(upright()){setLines(2);v._spline.setZoom(z0*Math.min(W*.8/260,H*.5/178));return}
+      setLines(1);
+      // title ~57% of the width on a computer, ~88% on a phone, and never taller than the first screen allows (as before)
+      v._spline.setZoom(z0*Math.min(W*(W<=900?.88:.57),H*1.1)/415)};
     var lite=matchMedia('(max-width: 900px), (pointer: coarse)').matches;
     v.addEventListener('load-complete',function(){
       // her glass figure bends light, which is heavy at a phone's 3x pixels: 1.5x looks the same and draws 4x fewer pixels
@@ -813,7 +812,7 @@ main,.foot{position:relative;z-index:1}
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){
     var mobRv=matchMedia('(max-width: 900px)').matches;
     root.classList.add('rv-on');
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}})},{rootMargin:mobRv?'0px 0px 4% 0px':'0px 0px -10% 0px'});
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}})},{rootMargin:mobRv?'0px 0px 12% 0px':'0px 0px -10% 0px'});
     $('main .sec').forEach(function(sec){
       var items=$('.sh, .lead, .tabs, .glabel, .tgrid, .seek',sec).concat($('.sgrid .sc, .person .ph, .person .qa, .cc, .rc, .jc',sec));
       var per=new Map();
@@ -840,7 +839,8 @@ main,.foot{position:relative;z-index:1}
 // glow borders: each card gets the cursor in its own coordinates, so it also works inside the sideways row
 (function(){
   var cards=[].slice.call(document.querySelectorAll('.sc .face, .tc, .cc, .rc, .jc'));
-  cards.forEach(function(c){var g=document.createElement('span');g.className='glo';g.setAttribute('aria-hidden','true');g.appendChild(document.createElement('i'));c.appendChild(g)});
+  var glo=new Map();
+  cards.forEach(function(c){var g=document.createElement('span');g.className='glo';g.setAttribute('aria-hidden','true');g.appendChild(document.createElement('i'));c.appendChild(g);glo.set(c,g)});
   // purple -> pink -> white across the screen width (the demo's yellow end is white here)
   var stops=[[150,90,255],[255,126,185],[255,255,255]];
   var x=-1e4,y=-1e4,raf=0,root=document.documentElement;
@@ -849,23 +849,24 @@ main,.foot{position:relative;z-index:1}
     root.style.setProperty('--gc',a.map(function(v,k){return Math.round(v+(b[k]-v)*f)}).join(' '));
     var rs=cards.map(function(c){return c.getBoundingClientRect()});
     cards.forEach(function(c,i){var r=rs[i];
-      if(x<r.left-260||x>r.right+260||y<r.top-260||y>r.bottom+260){if(c.style.getPropertyValue('--lx')!=='-999px'){c.style.setProperty('--lx','-999px');c.style.setProperty('--ly','-999px')}return}
-      c.style.setProperty('--lx',(x-r.left)+'px');c.style.setProperty('--ly',(y-r.top)+'px')})}
+      if(x<r.left-260||x>r.right+260||y<r.top-260||y>r.bottom+260){var g=glo.get(c);if(g.style.getPropertyValue('--lx')!=='-999px'){g.style.setProperty('--lx','-999px');g.style.setProperty('--ly','-999px')}return}
+      var g2=glo.get(c);g2.style.setProperty('--lx',(x-r.left)+'px');g2.style.setProperty('--ly',(y-r.top)+'px')})}
   function ask(){if(!raf)raf=requestAnimationFrame(paint)}
   if(matchMedia('(hover: none), (pointer: coarse)').matches){
     // no cursor on a phone: each card on screen has its own light that slowly circles it and changes colour.
     // Only cards in view are touched, about 30 times a second, so scrolling stays smooth.
     var live=new Set(),seed=new Map(),last=0,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
     cards.forEach(function(c,i){seed.set(c,i*1.7%6.283)});
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)live.add(e.target);else live.delete(e.target)});if(live.size&&!raf)raf=requestAnimationFrame(drift)});
+    var sz=new Map();addEventListener('resize',function(){sz.clear()});
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){live.add(e.target);sz.set(e.target,[e.boundingClientRect.width,e.boundingClientRect.height])}else live.delete(e.target)});if(live.size&&!raf)raf=requestAnimationFrame(drift)});
     cards.forEach(function(c){io.observe(c)});
     var mix=function(t){t=((t%3)+3)%3;var i=Math.floor(t),f=t-i;f=f*f*(3-2*f);var a=stops[i],b=stops[(i+1)%3];return a.map(function(v,k){return Math.round(v+(b[k]-v)*f)}).join(' ')};
     function drift(now){raf=0;if(!live.size)return;raf=requestAnimationFrame(drift);if(now-last<32)return;last=now;
       var t=still?0:now/1000;
-      live.forEach(function(c){var ph=seed.get(c),w=c.offsetWidth,h=c.offsetHeight;
-        c.style.setProperty('--lx',(w*(.5+.47*Math.cos(t*.55+ph))).toFixed(1)+'px');
-        c.style.setProperty('--ly',(h*(.5+.5*Math.sin(t*.8+ph*1.3))).toFixed(1)+'px');
-        c.style.setProperty('--gc',mix(t*.18+ph))})}
+      live.forEach(function(c){var ph=seed.get(c),g=glo.get(c),d=sz.get(c);if(!d){d=[c.offsetWidth,c.offsetHeight];sz.set(c,d)}var w=d[0],h=d[1];
+        g.style.setProperty('--lx',(w*(.5+.47*Math.cos(t*.55+ph))).toFixed(1)+'px');
+        g.style.setProperty('--ly',(h*(.5+.5*Math.sin(t*.8+ph*1.3))).toFixed(1)+'px');
+        g.style.setProperty('--gc',mix(t*.18+ph))})}
     return}
   addEventListener('pointermove',function(e){if(!e.isTrusted)return;x=e.clientX;y=e.clientY;ask()},{passive:true});
   addEventListener('pointerdown',function(e){x=e.clientX;y=e.clientY;ask()},{passive:true});

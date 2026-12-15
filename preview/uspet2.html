@@ -69,8 +69,11 @@ p{margin:0 0 1em}
 /* her Spline scene from Tilda, with its own (now pink) title; script zooms it to the size it had on her Tilda page */
 .hero .spl{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;opacity:0;pointer-events:none;transition:opacity .8s}
 .hero.spline .spl{pointer-events:auto}
-.hero.spline .spl{opacity:1}
-.hero.spline .hero3d{visibility:hidden}
+.hero.spline .spl{opacity:var(--fo,1)}
+.hero .hero3d{visibility:hidden}
+/* nothing shows before her Spline scene: the plain title appears only if the scene can't load */
+.hero h1{opacity:0;transition:opacity .6s}
+.hero.nospl h1{opacity:1}
 .hero.spline h1{opacity:0}
 .hero .cap{position:absolute;bottom:64px;width:min(320px,40vw);z-index:2;font:400 15px/1.6 var(--body);color:var(--dim)}
 .hero .cap p{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
@@ -386,6 +389,80 @@ main,.foot{position:relative;z-index:1}
 .gh p{position:relative;z-index:1}
 .gh.gl h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:900px){.gh .ghc{height:360px;margin:-70px calc(-1*var(--gut)) -90px}}
+
+/* мобильная версия, круг 1: без пустых экранов, герой без наложений, ответы опроса видны сразу */
+@media (max-width:900px){
+  .fit{min-height:0;padding:64px 0 56px}
+  .stat.fit{--pad:64px}
+  .sec{padding:64px 0 56px}
+  .sh{margin-bottom:32px}
+  .hero h1{top:38%;font-size:18vw}
+  .hero .cap{font-size:14px;line-height:1.5}
+  .hero .cap p{text-align:left;hyphens:manual;-webkit-hyphens:manual;text-align-last:auto}
+  .hero .l{top:auto;bottom:176px}
+  .hero .r{bottom:96px;text-align:left}
+  .hstats{top:auto;bottom:28px;padding-top:14px;border-top:1px solid var(--line)}
+  .hstats span{letter-spacing:.06em}
+  .sgrid{gap:16px;grid-auto-rows:auto}
+  .sc{perspective:none}
+  .sc .flip{display:block;min-height:0}
+  .sc .face{transform:none!important;-webkit-backface-visibility:visible;backface-visibility:visible;transition:none}
+  .sc .front{padding:20px 22px 6px;border-bottom:0;border-radius:var(--r) var(--r) 0 0;gap:10px}
+  .sc .front h3{padding-right:0}
+  .sc .back{padding:8px 22px 22px;border-top:0;border-radius:0 0 var(--r) var(--r)}
+  .sc .back h3,.sc .go{display:none}
+  .sc .row i::after{transform:none}
+  .sc .dgrid i.w{background:var(--acc);border-color:var(--acc)}
+  .sc h3,.tc h3,.cc h3,.rc h3,.jc h3{font-size:16px;line-height:1.3}
+  .cc em{font-size:16px}
+  .cc{min-height:0;padding:24px 22px}
+  .tc{min-height:0;padding:24px 22px 26px}
+  .rc,.jc{padding:22px 20px}
+  .cgrid{gap:14px;margin-bottom:40px}
+  .rgrid,.rstack,.jgrid{gap:14px}
+  .tc p,.cc p,.rc>p,.rc ul,.jc li{font-size:15px}
+  .tab b{font-size:12px}
+  .cgrid:last-of-type{margin-bottom:0}
+  .sc .dots figcaption{gap:6px 24px;margin-top:14px}
+}
+
+/* мобилка, круг 2: кегли по списку Натали, интервью без вырезов, подписи первого экрана выше значка Spline */
+@media (max-width:900px){
+  .sh h2{font-size:28px}
+  .sc h3,.tc h3,.cc h3,.rc h3,.jc h3,.cc em{font-size:18px}
+  .person .ph b,[data-iv="idx"] .person .ph b{font-size:18px}
+  .glabel{font-size:20px}
+  .tc p,.cc p,.rc>p,.rc ul,.jc li{font-size:15px}
+  .hero .cap{font-size:16px}
+  .cc .clock{font-size:36px}
+  .sc .row b{font-size:20px}
+  .hstats b{font-size:18px}
+  .hstats span{font-size:12px}
+  .btn{font-size:16px}
+  .sc .front::before,[data-iv="idx"] .qi>button::before{font-size:14px}
+  .tab b{font-size:13px}.tab span{font-size:14px}
+  .foot,.foot .fr,.foot .fr b{font-size:14px}.foot .fc{font-size:12px}
+  .hstats{bottom:76px}.hero .r{bottom:148px}.hero .l{bottom:240px}
+  [data-iv="idx"] .qa{row-gap:8px}
+  [data-iv="idx"] .qi>button,[data-iv="idx"] .qi:first-child>button,[data-iv="idx"] .qi:last-child>button{border-radius:16px;border-top:0}
+  [data-iv="idx"] .qi.open .ans{margin:8px 0 0}
+  [data-iv="idx"] .qi .ans .card{border-radius:16px}
+}
+
+/* мобилка, круг 3: первый экран без наложений, интервью без рамки, заголовки читаются поверх нитей, без тяжёлого размытия */
+@media (max-width:900px){
+  .hero .spl,.hero .hero3d{inset:0 0 auto 0;height:calc(100% - 330px)}
+  :root{--blur:none;--card:rgba(20,20,20,.88)}
+  .qi,[data-iv="idx"] .qi>button,.tab,.card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  [data-iv="idx"] .qi{background:none;padding:0}
+  [data-iv="idx"] .qi>button{background:rgba(20,20,20,.9)}
+  [data-iv="idx"] .qi .ans .card{background:rgba(14,14,14,.92)}
+  .wave{opacity:.6}
+  .tab[aria-selected="true"]{background:#2b2b2b}
+  .person .ph{background:rgba(20,20,20,.88);border-radius:16px;padding:12px}
+  .glabel{text-shadow:0 2px 6px rgba(0,0,0,.85),0 0 18px rgba(0,0,0,.6)}
+  .sh h2,.sh p{text-shadow:0 2px 6px rgba(0,0,0,.85),0 0 18px rgba(0,0,0,.6)}
+}
 </style>
 
 <nav class="nav" aria-label="Разделы">
@@ -578,11 +655,16 @@ main,.foot{position:relative;z-index:1}
         var a0=ndc(c,r.p),a1=ndc(c,[q[12],q[13],q[14]]);s[0]+=a0[0];s[1]+=a0[1];e[0]+=a1[0];e[1]+=a1[1];n++});
       if(!n)return [0,0];var dx=(e[0]-s[0])/n*v.clientWidth/2,dy=-(e[1]-s[1])/n*v.clientHeight/2;
       return isFinite(dx+dy)?[dx,dy]:[0,0]}catch(x){return [0,0]}};
-    var z0=0,fit=function(){var c=v._spline&&v._spline._camera;if(!c)return;if(!z0)z0=c.zoom;v._spline.setZoom(z0*v.parentElement.clientWidth*.57/415)};
+    var z0=0,fit=function(){var c=v._spline&&v._spline._camera;if(!c)return;if(!z0)z0=c.zoom;var W=v.clientWidth,H=v.clientHeight;
+      // title ~57% of the width on a computer, ~88% on a phone, and never taller than the first screen allows
+      v._spline.setZoom(z0*Math.min(W*(W<=900?.88:.57),H*1.1)/415)};
     v.addEventListener('load-complete',function(){fit();
+      try{var em=v._spline._eventManager;if(em&&em.onScroll)window.removeEventListener('scroll',em.onScroll)}catch(e){}
     m0=meshes().map(function(o){var q=o.matrixWorld.elements;return {o:o,p:[q[12],q[13],q[14]]}});
       // no dragging or panning of the camera: a stray trackpad gesture used to push the title out of view
       var o=v._spline._controls&&v._spline._controls.orbitControls;if(o){o.enablePan=false;o.enableRotate=false;o.enableZoom=false}v.parentElement.classList.add('spline')});addEventListener('resize',fit);
+    var fade=function(){var h=v.parentElement.clientHeight||1;v.parentElement.style.setProperty('--fo',Math.max(0,Math.min(1,1-(scrollY-h*.25)/(h*.45))).toFixed(3))};addEventListener('scroll',fade,{passive:true});fade();
+    setTimeout(function(){if(!v.parentElement.classList.contains('spline'))v.parentElement.classList.add('nospl')},7000);
     new IntersectionObserver(function(es){var a=v._spline;if(a)es[0].isIntersecting?a.play&&a.play():a.stop&&a.stop()}).observe(v);
     // if her online scene can't be reached, try the copy exported into scene.js
     setTimeout(function(){if(v.parentElement.classList.contains('spline')||!window.SPLINE_SCENE)return;
@@ -600,7 +682,7 @@ main,.foot{position:relative;z-index:1}
   window.addEventListener('message',function(e){var d=e.data||{};if(d.go){var t=document.querySelector(d.go);if(t)t.scrollIntoView()}['style','pal','align'].forEach(function(k){if(d[k])root.dataset[k]=d[k]})});
 
   // 3D figures: one material, colour follows the palette
-  $('canvas[data-fig]').forEach(function(c){
+  $('canvas[data-fig]:not(.hero3d)').forEach(function(c){
     var ok=false;
     var g0=c.dataset.geo?c.dataset.geo.split(',').map(Number):null,gg=g0&&g0.slice();
     if(gg&&c.classList.contains('ghc')){var fitg=function(){gg[0]=g0[0]*Math.min(1,c.clientWidth/c.clientHeight/3.7)};fitg();addEventListener('resize',fitg)}

@@ -111,8 +111,15 @@
   // how much taller than the screen the canvas is: the margin lets the browser scroll it between redraws
   var BUF=lite?1.4:1.3,FPS=lite?30:60;
   var last=performance.now(),lastRaf=last,lastDraw=0,s=0,time=0,head=-1,VHs=innerHeight,wasEmpty=false,A=0,CHc=0,cssH='',cssY='';
-  (function frame(now){
-    requestAnimationFrame(frame);
+  // the loop sleeps on the first screen (nothing to draw there) and wakes on the first scroll or resize
+  var rafId=0,asleep=false;function wake(){if(asleep){asleep=false;lastRaf=performance.now();rafId=requestAnimationFrame(frame)}}
+  addEventListener('scroll',wake,{passive:true});addEventListener('resize',wake);
+  // uniform names and values are kept in fixed arrays, so a redraw allocates nothing (fewer garbage-collection pauses in Safari)
+  var UN=['T','VW','VH','CH','SY','Y0','Y1','YS','XS','HD'],UV=new Float32Array(UN.length);
+  function set(p){for(var i=0;i<UN.length;i++)gl.uniform1f(uni(p,UN[i]),UV[i])}
+  var OUTS=[null,null,null],ON=['S','B','W'];
+  function frame(now){
+    rafId=requestAnimationFrame(frame);
     now=now||performance.now();
     if(!document.hidden&&!wasEmpty)judge(now-lastRaf);lastRaf=now;
     VHs=lite?Math.max(VHs,innerHeight):innerHeight;
@@ -133,7 +140,7 @@
     // nothing on the first screen; scrolling lets the fibres pour out of the figure and run ahead down the page
     var goal=o[1]+(SYv>2?SYv*2.5+innerHeight*.1:0);if(head<0||still.matches)head=goal;head+=(goal-head)*e60(lite?.14:.05);
     // first screen: no fibres have left the figure yet, so after one empty frame the GPU is left to the Spline figure
-    var empty=head<=o[1]+.5;if(empty&&wasEmpty)return;wasEmpty=empty;
+    var empty=head<=o[1]+.5;if(empty&&wasEmpty){if(SYv<=2){cancelAnimationFrame(rafId);asleep=true}return}wasEmpty=empty;
     // place the strip around the screen (centred), never past the end of the page
     A=Math.max(0,Math.min(SYv-(CH-vh)/2,Math.max(0,docH-CH)));A=Math.round(A);CHc=CH;
     var k=(lite?Math.min(devicePixelRatio||1,[2,1.5,1.5][Q]):Math.min(devicePixelRatio||1,1)),w=Math.max(8,Math.round(innerWidth*k)),h=Math.max(8,Math.round(CH*k));
@@ -142,7 +149,7 @@
     if(c.width!==w||c.height!==h){c.width=w;c.height=h}
     if(W!==w||H!==h)size(w,h,Math.max(16,innerWidth),Math.max(16,CH));
     var y0=Math.max(o[1],A-vh*.15),y1=Math.max(y0+1,A+CH+vh*.15);
-    function set(p){[['T',time],['VW',innerWidth],['VH',vh],['CH',CH],['SY',A],['Y0',y0],['Y1',y1],['YS',o[1]],['XS',o[0]],['HD',head]].forEach(function(x){gl.uniform1f(uni(p,x[0]),x[1])})}
+    UV[0]=time;UV[1]=innerWidth;UV[2]=vh;UV[3]=CH;UV[4]=A;UV[5]=y0;UV[6]=y1;UV[7]=o[1];UV[8]=o[0];UV[9]=head;
     // 1) fibres and sparkles, added on top of each other so dense places burn bright
     gl.bindFramebuffer(gl.FRAMEBUFFER,T.s.f);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
@@ -158,7 +165,8 @@
     blur(T.d,T.e,1.5,0);blur(T.e,T.g,0,1.5);if(Q<1){blur(T.g,T.e,1.5,0);blur(T.e,T.g,0,1.5)}
     // 3) onto the page colour
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);quad(pOut);
-    [[T.s,'S'],[T.d,'B'],[T.g,'W']].forEach(function(x,i){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x[0].t);gl.uniform1i(uni(pOut,x[1]),i)});
+    OUTS[0]=T.s;OUTS[1]=T.d;OUTS[2]=T.g;for(var j=0;j<3;j++){gl.activeTexture(gl.TEXTURE0+j);gl.bindTexture(gl.TEXTURE_2D,OUTS[j].t);gl.uniform1i(uni(pOut,ON[j]),j)}
     gl.uniform1f(uni(pOut,'F'),C[1]);gl.uniform1f(uni(pOut,'G'),C[2]*(.85+.15*Math.sin(time*.7)));gl.drawArrays(gl.TRIANGLES,0,3);
-  })();
+  }
+  frame();
 })();

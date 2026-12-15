@@ -448,6 +448,22 @@ main,.foot{position:relative;z-index:1}
   [data-iv="idx"] .qi.open .ans{margin:8px 0 0}
   [data-iv="idx"] .qi .ans .card{border-radius:16px}
 }
+
+/* мобилка, круг 3: первый экран без наложений, интервью без рамки, заголовки читаются поверх нитей, без тяжёлого размытия */
+@media (max-width:900px){
+  .hero .spl,.hero .hero3d{inset:0 0 auto 0;height:calc(100% - 330px)}
+  :root{--blur:none;--card:rgba(20,20,20,.88)}
+  .qi,[data-iv="idx"] .qi>button,.tab,.card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  [data-iv="idx"] .qi{background:none;padding:0}
+  [data-iv="idx"] .qi>button{background:rgba(20,20,20,.9)}
+  [data-iv="idx"] .qi .ans .card{background:rgba(14,14,14,.92)}
+  .wave{opacity:.6}
+  .tab[aria-selected="true"]{background:#2b2b2b}
+  .person .ph{background:rgba(20,20,20,.88);border-radius:16px;padding:12px}
+  .glabel{text-shadow:0 0 14px #1c1c1c,0 0 6px #1c1c1c,0 0 2px #1c1c1c}
+  .sh{position:relative;isolation:isolate}
+  .sh::before{content:"";position:absolute;z-index:-1;inset:-48px -36px;background:radial-gradient(closest-side,rgba(28,28,28,.92),rgba(28,28,28,.75) 60%,rgba(28,28,28,0));pointer-events:none}
+}
 </style>
 
 <nav class="nav" aria-label="Разделы">
@@ -640,7 +656,7 @@ main,.foot{position:relative;z-index:1}
         var a0=ndc(c,r.p),a1=ndc(c,[q[12],q[13],q[14]]);s[0]+=a0[0];s[1]+=a0[1];e[0]+=a1[0];e[1]+=a1[1];n++});
       if(!n)return [0,0];var dx=(e[0]-s[0])/n*v.clientWidth/2,dy=-(e[1]-s[1])/n*v.clientHeight/2;
       return isFinite(dx+dy)?[dx,dy]:[0,0]}catch(x){return [0,0]}};
-    var z0=0,fit=function(){var c=v._spline&&v._spline._camera;if(!c)return;if(!z0)z0=c.zoom;var h=v.parentElement,W=h.clientWidth,H=h.clientHeight;
+    var z0=0,fit=function(){var c=v._spline&&v._spline._camera;if(!c)return;if(!z0)z0=c.zoom;var W=v.clientWidth,H=v.clientHeight;
       // title ~57% of the width on a computer, ~88% on a phone, and never taller than the first screen allows
       v._spline.setZoom(z0*Math.min(W*(W<=900?.88:.57),H*1.1)/415)};
     v.addEventListener('load-complete',function(){fit();

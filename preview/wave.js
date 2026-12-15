@@ -7,6 +7,8 @@
   var gl=c.getContext('webgl',{alpha:false,antialias:true,premultipliedAlpha:false});
   if(!gl){c.remove();return}
   var still=matchMedia('(prefers-reduced-motion: reduce)');
+  // phones and tablets: lighter bundle, half-resolution buffer and 30 fps, so scrolling stays smooth
+  var lite=matchMedia('(max-width: 900px), (pointer: coarse)').matches;
 
   function sh(t,s){var x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(x);return x}
   function prog(v,f){var p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);
@@ -56,10 +58,10 @@
 
   // geometry: fibres as line pairs along u, sparkles as points
   function rnd(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-  var R=rnd(7),NF=170,NS=230,la=[],lu=[];
+  var R=rnd(7),NF=lite?110:170,NS=lite?140:230,la=[],lu=[];
   for(var i=0;i<NF;i++){var A=[Math.sqrt(R())*(R()<.15?1.35:1),R()*6.283,R()*6.283,R()];
     for(var k=0;k<NS-1;k++){[k,k+1].forEach(function(j){la.push(0,A[0],A[1],A[3]);lu.push(j/(NS-1))})}}
-  var da=[],du=[];for(var m=0;m<1400;m++){da.push(0,Math.sqrt(R()),R()*6.283,R());du.push(R())}
+  var da=[],du=[];for(var m=0;m<(lite?700:1400);m++){da.push(0,Math.sqrt(R()),R()*6.283,R());du.push(R())}
   function buf(d){var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);return b}
   var LA=buf(la),LU=buf(lu),DA=buf(da),DU=buf(du),QB=buf([-1,-1,3,-1,-1,3]),NL=lu.length,ND=du.length;
 
@@ -74,7 +76,7 @@
     T.s=target(w,h);T.a=target(w>>1,h>>1);T.b=target(w>>1,h>>1);T.c=target(w>>2,h>>2);T.d=target(w>>2,h>>2);T.e=target(w>>3,h>>3);T.g=target(w>>3,h>>3)}
 
   function attr(p,name,b,n){var l=gl.getAttribLocation(p,name);if(l<0)return;gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,0,0)}
-  function uni(p,n){return gl.getUniformLocation(p,n)}
+  var UC=new Map();function uni(p,n){var m=UC.get(p);if(!m){m={};UC.set(p,m)}return n in m?m[n]:(m[n]=gl.getUniformLocation(p,n))}
   function quad(p){gl.useProgram(p);attr(p,'p',QB,2)}
   function blur(src,dst,dx,dy){gl.bindFramebuffer(gl.FRAMEBUFFER,dst.f);gl.viewport(0,0,dst.w,dst.h);quad(pBlur);
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,src.t);gl.uniform1i(uni(pBlur,'S'),0);gl.uniform2f(uni(pBlur,'D'),dx/src.w,dy/src.h);gl.drawArrays(gl.TRIANGLES,0,3)}
@@ -90,7 +92,8 @@
   var last=performance.now(),s=0,time=0,head=-1;
   (function frame(){
     // shortcut: draws at most 1 px per CSS px; the glow hides the rest
-    var k=Math.min(devicePixelRatio||1,1),w=Math.max(8,Math.round(innerWidth*k)),h=Math.max(8,Math.round(innerHeight*k));
+    var now0=performance.now();if(lite&&now0-last<30){requestAnimationFrame(frame);return}
+    var k=Math.min(devicePixelRatio||1,1)*(lite?.5:1),w=Math.max(8,Math.round(innerWidth*k)),h=Math.max(8,Math.round(innerHeight*k));
     if(c.width!==w||c.height!==h){c.width=w;c.height=h}
     if(W!==w||H!==h)size(w,h);
     // the first screen belongs to the cross, so the flight starts as it scrolls away

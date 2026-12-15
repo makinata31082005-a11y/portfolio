@@ -770,7 +770,8 @@ main,.foot{position:relative;z-index:1}
   });
 
   // section entrance: heading, then text, then cards (70ms apart), once
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){
+  // phones: blocks are simply there, no fade-in while scrolling
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!matchMedia('(max-width: 900px)').matches&&'IntersectionObserver' in window){
     root.classList.add('rv-on');
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('seen');io.unobserve(e.target)}})},{rootMargin:'0px 0px -10% 0px'});
     $('main .sec').forEach(function(sec){

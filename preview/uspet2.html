@@ -517,6 +517,13 @@ main,.foot{position:relative;z-index:1}
 @media (max-width:900px){
   .up{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(28,28,28,.88)}
 }
+/* мобилка, круг 6: карточки тайм-менеджмента не сдвигаются по вертикали, интервью — перечень вопросов, подзаголовки как у «Техники тайм-менеджмента» */
+@media (max-width:900px){
+  .tgrid{overflow-y:hidden;touch-action:pan-x pan-y;overscroll-behavior:contain}
+  [data-iv="idx"] .person{overflow-anchor:none}
+  .glabel{text-align:center;font:500 16px/1.4 var(--body);color:var(--dim);margin:0 0 20px}
+  .glabel::first-letter{text-transform:uppercase}
+}
 </style>
 
 <nav class="nav" aria-label="Разделы">
@@ -868,10 +875,13 @@ main,.foot{position:relative;z-index:1}
       var k={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(e.key==='Home')k=-i;if(e.key==='End')k=tabs.length-1-i;if(k===undefined)return;
       e.preventDefault();var n=tabs[(i+k+tabs.length)%tabs.length];n.focus();n.click()})});
   // questions
+  // phones: a plain list of questions, none open at the start
+  if(mobQ.matches&&root.dataset.iv==='idx')$('.qi.open').forEach(function(o){o.classList.remove('open');$('button',o)[0].setAttribute('aria-expanded','false')});
   $('.qi>button').forEach(function(b){b.addEventListener('click',function(){var it=b.parentElement,open=!it.classList.contains('open');
-    // index layout: one answer at a time, like radio buttons
-    if(root.dataset.iv==='idx'){if(!open)return;$('.qi',it.parentElement).forEach(function(o){o.classList.remove('open');$('button',o)[0].setAttribute('aria-expanded','false')})}
-    it.classList.toggle('open',open);b.setAttribute('aria-expanded',String(open))})});
+    // index layout: one answer at a time; on phones a question can be closed again and the opened one is scrolled to the top
+    if(root.dataset.iv==='idx'){if(!open&&!mobQ.matches)return;$('.qi',it.parentElement).forEach(function(o){o.classList.remove('open');$('button',o)[0].setAttribute('aria-expanded','false')})}
+    it.classList.toggle('open',open);b.setAttribute('aria-expanded',String(open));
+    if(open&&mobQ.matches&&root.dataset.iv==='idx'){var y=b.getBoundingClientRect().top+scrollY-16;scrollTo({top:Math.max(0,y),behavior:'smooth'})}})});
 
   // timers
   $('[data-timer]').forEach(function(card){

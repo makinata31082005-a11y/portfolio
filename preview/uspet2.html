@@ -6,7 +6,7 @@
 <title>Успеть всё</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="modulepreload" href="fig/fig-gl.js?v=1">
+<link rel="modulepreload" href="fig/fig-gl.js?v=2">
 <link rel="preload" href="fig/fig.bin" as="fetch" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Unbounded:wght@400;500;600;700&display=swap">
 <style>
@@ -526,6 +526,15 @@ main,.foot{position:relative;z-index:1}
   .calm .sh{margin-bottom:0}.calm .sh+.glabel{margin-top:14px}
   .glabel::first-letter{text-transform:uppercase}
 }
+
+/* телефон вертикально: первый экран целиком под фигуру (во всю высоту), подписи и цифры — сразу под ним */
+@media (max-width:900px) and (max-aspect-ratio:20/23){
+  .hero{height:auto;min-height:0;max-height:none;padding:calc(100svh + 12px) 20px 36px}
+  .hero .spl,.hero .hero3d{inset:0 0 auto 0;height:100svh}
+  .hero .cap,.hero .l,.hero .r{position:static;width:auto;margin:0 0 18px}
+  .hstats{position:static;margin-top:6px}
+  .hero h1{top:50svh}
+}
 </style>
 
 <nav class="nav" aria-label="Разделы">
@@ -701,7 +710,7 @@ main,.foot{position:relative;z-index:1}
 <script type="module">
   // Natali's Spline figure, now drawn by our own code (fig/fig-gl.js, three.js): the same shape, glass, matcap and Follow,
   // without the Spline runtime. The figure fades as the first screen scrolls away and stops drawing once faded.
-  import {start} from './fig/fig-gl.js?v=1';
+  import {start} from './fig/fig-gl.js?v=2';
   const v=document.querySelector('.hero .spl'), hero=v&&v.parentElement;
   if(v){
     let fig=null,hh=0,fo=-1,vis=true,seen=true;
@@ -709,7 +718,7 @@ main,.foot{position:relative;z-index:1}
     // where the figure is now, for the fibres (wave.js): its shift from home in CSS px
     window.figShift=()=>fig?fig.shift():[0,0];
     const run=()=>{if(!fig)return;const on=seen&&fo>cut;if(on===vis)return;vis=on;on?fig.play():fig.stop()};
-    const fade=()=>{if(!hh)hh=hero.clientHeight||1;const f=Math.round(Math.max(0,Math.min(1,1-(scrollY-hh*.25)/(hh*.45)))*100)/100;
+    const fade=()=>{if(!hh)hh=v.clientHeight||1;const f=Math.round(Math.max(0,Math.min(1,1-(scrollY-hh*.25)/(hh*.45)))*100)/100;
       if(f!==fo){fo=f;v.style.setProperty('--fo',f)}run()};
     addEventListener('scroll',fade,{passive:true});addEventListener('resize',()=>{hh=0;fade()});
     new IntersectionObserver(es=>{seen=es[0].isIntersecting;run()}).observe(v);

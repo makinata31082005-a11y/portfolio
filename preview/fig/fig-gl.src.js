@@ -131,7 +131,10 @@ export async function start(canvas, opt = {}) {
   const fig = new Mesh(figGeo, mat);
   fig.matrixAutoUpdate = false;
   fig.matrix.fromArray(FIG_MATRIX);
-  const follow = new Group(); follow.add(fig);
+  // on an upright phone the figure is drawn larger, so the first screen is filled top to bottom
+  const big = new Group(); big.add(fig);
+  const follow = new Group(); follow.add(big);
+  const figH = 1577;   // the figure's height on screen in world units (measured from its vertices)
   const front = new Scene(); front.add(follow);
 
   // size: the same rules the page used for her Spline scene
@@ -141,8 +144,11 @@ export async function start(canvas, opt = {}) {
     upright = innerWidth <= 900 && innerHeight > innerWidth * 1.15;
     title.geometry = upright ? geoTwo : geoOne;
     cam.left = -W / 2; cam.right = W / 2; cam.top = H / 2; cam.bottom = -H / 2;
-    cam.zoom = opt.zoom ? opt.zoom : upright ? Z0 * Math.min(W * .8 / 260, H * .5 / 178) : Z0 * Math.min(W * (W <= 900 ? .88 : .57), H * 1.1) / 415;
+    cam.zoom = opt.zoom ? opt.zoom : upright ? Z0 * Math.min(W * .88 / 260, H * .5 / 178) : Z0 * Math.min(W * (W <= 900 ? .88 : .57), H * 1.1) / 415;
     cam.updateProjectionMatrix();
+    // larger on screen, not deeper: the title keeps cutting through the glass the same way
+    const k = upright && !opt.zoom ? Math.max(1, Math.min(1.35, H * .5 / (figH * cam.zoom))) : 1;
+    big.scale.set(k, k, 1);
     const r = dpr();
     renderer.setPixelRatio(r); renderer.setSize(W, H, false);
     // her scene renders what is behind the glass at half size; the blur below is in those pixels

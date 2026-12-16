@@ -6,7 +6,8 @@
 <title>Успеть всё</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="modulepreload" href="https://unpkg.com/@splinetool/viewer@1.9.82/build/spline-viewer.js">
+<link rel="modulepreload" href="fig/fig-gl.js?v=1">
+<link rel="preload" href="fig/fig.bin" as="fetch" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Unbounded:wght@400;500;600;700&display=swap">
 <style>
 /* Одна система для всех блоков: тёмный фон, Oswald в заголовках, Unbounded в акцентах, Manrope в тексте.
@@ -535,7 +536,7 @@ main,.foot{position:relative;z-index:1}
 <header class="hero" id="top">
   <canvas class="fig3d hero3d" data-fig="cross" data-text="УСПЕТЬ ВСЁ" aria-hidden="true"></canvas>
   <h1>Успеть всё</h1>
-  <spline-viewer class="spl" aria-hidden="true" background="rgba(0,0,0,0)" url="uspet-hero.splinecode"></spline-viewer>
+  <canvas class="spl" aria-hidden="true"></canvas>
   <div class="cap l"><b>О проекте</b><p>Лонгрид для студентов, которые совмещают учёбу и работу: как успевать и там, и там, не теряя сил и оценок.</p></div>
   <div class="cap r"><b>Автор</b><p>Наталья Макиенко, студентка 2&nbsp;курса программы «Журналистика» СПбГУП</p></div>
   <div class="hstats"><span><b>203</b> студента в опросе</span><span><b>52%</b> работают</span><span><b>22,7%</b> успевают всё</span></div>
@@ -697,90 +698,24 @@ main,.foot{position:relative;z-index:1}
 <a class="up" href="#top" aria-label="Наверх"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 17V3M5 8l5-5 5 5"/></svg></a>
 
 <script src="wave.js?v=62"></script>
-<script type="module" src="https://unpkg.com/@splinetool/viewer@1.9.82/build/spline-viewer.js"></script>
-<script>
-  // Natali's Spline figure, loaded the same way as on her published site; the built-in glass cross shows until it is ready
-  (function(){var v=document.querySelector('.hero .spl');if(!v)return;
-    // the title in her scene is ~415px wide at zoom 1; on her Tilda page it spanned ~57% of the screen width
-
-    // where the figure is now: the cursor drags her figure away from the middle, and the fibres must leave from there.
-    // Screen shift (CSS px) of the meshes that have moved since load, from the scene's own camera; [0,0] if anything is missing.
-    var m0=null;
-    function meshes(){var a=v._spline,l=[];try{a._scene.traverse(function(o){if(o.isMesh&&o.matrixWorld)l.push(o)})}catch(e){}return l}
-    function ndc(c,p){var V=c.matrixWorldInverse.elements,P=c.projectionMatrix.elements,x=p[0],y=p[1],z=p[2];
-      var vx=V[0]*x+V[4]*y+V[8]*z+V[12],vy=V[1]*x+V[5]*y+V[9]*z+V[13],vz=V[2]*x+V[6]*y+V[10]*z+V[14];
-      var w=P[3]*vx+P[7]*vy+P[11]*vz+P[15];return [(P[0]*vx+P[4]*vy+P[8]*vz+P[12])/w,(P[1]*vx+P[5]*vy+P[9]*vz+P[13])/w]}
-    window.figShift=function(){try{var a=v._spline,c=a&&a._camera;if(!c||!m0)return [0,0];
-      var s=[0,0],e=[0,0],n=0;m0.forEach(function(r){var q=r.o.matrixWorld.elements;
-        if(Math.abs(q[12]-r.p[0])+Math.abs(q[13]-r.p[1])+Math.abs(q[14]-r.p[2])<1e-3)return;
-        var a0=ndc(c,r.p),a1=ndc(c,[q[12],q[13],q[14]]);s[0]+=a0[0];s[1]+=a0[1];e[0]+=a1[0];e[1]+=a1[1];n++});
-      if(!n)return [0,0];var dx=(e[0]-s[0])/n*v.clientWidth/2,dy=-(e[1]-s[1])/n*v.clientHeight/2;
-      return isFinite(dx+dy)?[dx,dy]:[0,0]}catch(x){return [0,0]}};
-    // phones held upright: the title is set in two lines (УСПЕТЬ / ВСЁ), so the scene stands vertically on the screen
-    // upright phone screen (by the window, not the figure's box): title in two lines, УСПЕТЬ over ВСЁ.
-    // Sizes of her title at zoom 1, in CSS px: one line 415 x 87, two lines 260 x 178 (measured in her scene).
-    var txt=null,lines=1;
-    function upright(){return innerWidth<=900&&innerHeight>innerWidth*1.15}
-    function textMesh(){if(txt)return txt;try{v._spline._scene.traverse(function(o){if(!txt&&o.isMesh&&o.name==='Text'&&o.geometry&&o.geometry.setText)txt=o})}catch(e){}return txt}
-    function setLines(n){var m=textMesh();if(!m)return;var g=m.geometry,tv=g.userData.parameters.text,t=String((typeof tv==='string'?tv:tv&&tv.textValue)||'успеть всё');
-      var want=n===2?t.replace(/\s+/,'\n'):t.replace(/\n/,' ');lines=n;if(t!==want)g.setText(want).then(function(){v._spline.requestRender&&v._spline.requestRender()},function(){})}
-    var z0=0,fit=function(){var c=v._spline&&v._spline._camera;if(!c)return;if(!z0)z0=c.zoom;var W=v.clientWidth,H=v.clientHeight;
-      if(upright()){setLines(2);v._spline.setZoom(z0*Math.min(W*.8/260,H*.5/178));return}
-      setLines(1);
-      // title ~57% of the width on a computer, ~88% on a phone, and never taller than the first screen allows (as before)
-      v._spline.setZoom(z0*Math.min(W*(W<=900?.88:.57),H*1.1)/415)};
-    var lite=matchMedia('(max-width: 900px), (pointer: coarse)').matches;
-    v.addEventListener('load-complete',function(){
-      // her glass figure bends light, which is heavy at a phone's 3x pixels: 1.5x looks the same and draws 4x fewer pixels
-      try{var sp=v._spline,pr=Math.min(devicePixelRatio||1,lite?1.5:2);if(sp._renderer._pixelRatio!==pr){sp._renderer.setPixelRatio(pr);sp._resize(true)}}catch(e){}
-      try{fit()}catch(e){}
-      // the scene may rebuild its title once its font is in, so the two-line title is checked again a little later
-      setTimeout(fit,800);setTimeout(fit,2500);
-      try{var em=v._spline._eventManager;if(em&&em.onScroll)window.removeEventListener('scroll',em.onScroll)}catch(e){}
-      // the runtime also listens to every scroll of the page and measures its canvas each time (a forced layout per frame,
-      // even after the figure has stopped); the canvas box is measured here on load and resize only, and moved by scrollY
-      try{document.removeEventListener('scroll',v._spline._onScroll)}catch(e){}
-      try{var sp2=v._spline,r0=sp2.render;if(lite&&!sp2._paced){sp2._paced=1;var odd=0;
-        // while the page is moving on a phone, the figure is drawn every other frame (30 a second): it is fading out then,
-        // and the fibres start drawing at that moment; at rest it is drawn every frame, as before
-        sp2.render=function(t){if(performance.now()-movedAt<180&&(odd^=1))return;r0(t)};if(!sp2._isPaused)sp2._renderer.setAnimationLoop(sp2.render)}}catch(e){}
-      box=0;syncRect();
-    m0=meshes().map(function(o){var q=o.matrixWorld.elements;return {o:o,p:[q[12],q[13],q[14]]}});
-      // no dragging or panning of the camera: a stray trackpad gesture used to push the title out of view
-      var o=v._spline._controls&&v._spline._controls.orbitControls;if(o){o.enablePan=false;o.enableRotate=false;o.enableZoom=false}v.parentElement.classList.add('spline')});addEventListener('resize',fit);
-    // the figure fades as the first screen scrolls away. The hero's height is read on resize only (not on every scroll event),
-    // the value is written on the viewer itself (one element restyled, not the whole first screen), and only when it changes.
-    // Once the figure has faded (on a phone: half faded), the scene stops drawing: before, it kept rendering the invisible
-    // glass at full cost right when the fibres start, and the two fought for the phone's GPU.
-    var hh=0,fo=-1,vis=true,seen=true,cut=lite?.45:.01,movedAt=0;
-    // the scene canvas, in page coordinates: measured on load and resize, so scrolling never has to measure it
-    var box=0;function pageBox(){var cv=v.shadowRoot&&v.shadowRoot.querySelector('canvas');if(!cv)return 0;var r=cv.getBoundingClientRect();return [r.left+scrollX,r.top+scrollY,r.width,r.height]}
-    function syncRect(){if(!box)box=pageBox();var em=v._spline&&v._spline._eventManager;if(!box||!em||!em.eventContext)return;
-      em.eventContext.domRect=new DOMRect(box[0]-scrollX,box[1]-scrollY,box[2],box[3])}
-    addEventListener('resize',function(){box=0});
-    function run(){var a=v._spline;if(!a)return;var on=seen&&fo>cut;if(on===vis)return;vis=on;on?a.play&&a.play():a.stop&&a.stop();if(on&&wake)wake()}
-    var fade=function(){movedAt=performance.now();if(vis&&v._spline)syncRect();if(!hh)hh=v.parentElement.clientHeight||1;var f=Math.round(Math.max(0,Math.min(1,1-(scrollY-hh*.25)/(hh*.45)))*100)/100;
+<script type="module">
+  // Natali's Spline figure, now drawn by our own code (fig/fig-gl.js, three.js): the same shape, glass, matcap and Follow,
+  // without the Spline runtime. The figure fades as the first screen scrolls away and stops drawing once faded.
+  import {start} from './fig/fig-gl.js?v=1';
+  const v=document.querySelector('.hero .spl'), hero=v&&v.parentElement;
+  if(v){
+    let fig=null,hh=0,fo=-1,vis=true,seen=true;
+    const lite=matchMedia('(max-width: 900px), (pointer: coarse)').matches, cut=lite?.45:.01;
+    // where the figure is now, for the fibres (wave.js): its shift from home in CSS px
+    window.figShift=()=>fig?fig.shift():[0,0];
+    const run=()=>{if(!fig)return;const on=seen&&fo>cut;if(on===vis)return;vis=on;on?fig.play():fig.stop()};
+    const fade=()=>{if(!hh)hh=hero.clientHeight||1;const f=Math.round(Math.max(0,Math.min(1,1-(scrollY-hh*.25)/(hh*.45)))*100)/100;
       if(f!==fo){fo=f;v.style.setProperty('--fo',f)}run()};
-    addEventListener('scroll',fade,{passive:true});addEventListener('resize',function(){hh=0;fade()});fade();
-    v.addEventListener('load-complete',function(){vis=true;run();setTimeout(function(){v.classList.add('on')},900)});
-    setTimeout(function(){if(!v.parentElement.classList.contains('spline'))v.parentElement.classList.add('nospl')},7000);
-    new IntersectionObserver(function(es){seen=es[0].isIntersecting;run()}).observe(v);
-    // no cursor on a phone, so the figure would stand still: a slow invisible "cursor" circles the screen and the figure follows it.
-    // A real touch takes over for a few seconds.
-    // Its loop sleeps while the figure is stopped, and the canvas box comes from the cached page box (no measuring per frame).
-    var wake=null;
-    if(matchMedia('(hover: none), (pointer: coarse)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-      var touched=0,pl=0,loop=0;addEventListener('pointerdown',function(e){if(e.isTrusted){touched=performance.now();box=0;syncRect()}},{passive:true});
-      var walk=function(now){if(!vis||!v._spline){loop=0;return}loop=requestAnimationFrame(walk);if(now-touched<4000||now-pl<30)return;pl=now;
-        var cv=v.shadowRoot&&v.shadowRoot.querySelector('canvas');if(!cv)return;if(!box)box=pageBox();if(!box)return;var t=now/1000,L=box[0]-scrollX,T=box[1]-scrollY;
-        cv.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,composed:true,pointerType:'mouse',isPrimary:true,
-          clientX:L+box[2]*(.5+.26*Math.sin(t*.45)),clientY:T+box[3]*(.5+.22*Math.sin(t*.7+1))}))};
-      wake=function(){if(!loop)loop=requestAnimationFrame(walk)};
-      v.addEventListener('load-complete',function(){setTimeout(wake,0)})}
-    // if her online scene can't be reached, try the copy exported into scene.js
-    setTimeout(function(){if(v.parentElement.classList.contains('spline')||!window.SPLINE_SCENE)return;
-      try{var b=atob(window.SPLINE_SCENE),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
-        v.setAttribute('url',URL.createObjectURL(new Blob([u],{type:'application/octet-stream'})))}catch(e){}},7000)})();
+    addEventListener('scroll',fade,{passive:true});addEventListener('resize',()=>{hh=0;fade()});
+    new IntersectionObserver(es=>{seen=es[0].isIntersecting;run()}).observe(v);
+    start(v).then(f=>{fig=f;hero.classList.add('spline');vis=true;fade();setTimeout(()=>v.classList.add('on'),900)})
+      .catch(()=>hero.classList.add('nospl'));
+  }
 </script>
 <script>
 (function(){

@@ -1,0 +1,207 @@
+// Source of fig-gl.js. Build: npx esbuild fig-gl.src.js --bundle --format=esm --minify --legal-comments=none --outfile=fig-gl.js (three@0.187)
+// Natali's glass figure from her Spline scene «3D Concrete Shape», drawn with three.js instead of the Spline runtime.
+// Shape, title glyphs, camera, matcap and the glass shader are taken from her scene file (uspet-hero.splinecode):
+// material «Glass Roughness 02» = Glass (thickness 60, IOR 1.08, roughness 3) → Fresnel (black, overlay, 60%) → Matcap (screen).
+// Event «Follow»: the figure moves to the cursor, 1/10 of the way per frame; when the cursor leaves it goes back home.
+import {
+  WebGLRenderer, Scene, OrthographicCamera, Mesh, Group, BufferGeometry, BufferAttribute, ShaderMaterial,
+  MeshBasicMaterial, WebGLRenderTarget, TextureLoader, Matrix4, Color, LinearMipmapLinearFilter, LinearFilter,
+  SRGBColorSpace, Vector2
+} from 'three';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+
+const BASE = new URL('.', import.meta.url).href;
+const Z0 = 0.1285121565651032;            // her camera zoom; the one-line title is 415 css px wide at it
+const TEXT_SCALE = 2.3087424994099237;
+const FIG_MATRIX = [1.7818978370121619, 1.4426556495218787, 1.045898933191553, 0, -1.781897837012162, 1.4426556495218785, 1.0458989331915531, 0, 2.0983082670282945e-16, -1.4791244561910455, 2.040223185388008, 0, 3.538590911834063, -6.104404391093299, 9.892362201986277, 1];
+const PINK = '#ff99d3';                   // her title colour as it renders in the scene (lit #ff7eb9)
+
+const VERT = /* glsl */`
+varying vec3 vN; varying vec3 vViewPos; varying vec3 vWPos; varying vec3 vWN;
+void main(){
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vWPos = wp.xyz;
+  vec3 tn = normalMatrix * normal;
+  vN = tn;
+  vWN = normalize((vec4(tn, 0.0) * viewMatrix).xyz);
+  vec4 mv = viewMatrix * wp;
+  vViewPos = -mv.xyz;
+  gl_Position = projectionMatrix * mv;
+}`;
+
+const FRAG = /* glsl */`
+uniform mat4 modelMatrix; uniform mat4 projectionMatrix;
+uniform sampler2D tBack;    // the title behind the glass, rendered once into a mipmapped target
+uniform sampler2D tMatcap;
+uniform vec2 uRes;          // drawing buffer size, px
+uniform float uLod, uSpread, uThick, uIor, uGain;
+varying vec3 vN; varying vec3 vViewPos; varying vec3 vWPos; varying vec3 vWN;
+const int TAPS = 12;
+vec2 vogel(int i, float a){ float r = sqrt(float(i) + 0.5) / sqrt(float(TAPS)); float t = float(i) * 2.399963 + a; return vec2(cos(t), sin(t)) * r; }
+void main(){
+  vec3 normal = normalize(vN);
+  vec3 fn = normalize(cross(dFdx(vViewPos), dFdy(vViewPos)));
+  if (dot(normal, fn) < 0.0) normal *= -1.0;
+  vec3 fwd = normalize(vec3(-viewMatrix[0][2], -viewMatrix[1][2], -viewMatrix[2][2]));
+  // Glass: ray through the body (thickness x object scale), then the title behind it, blurred by the roughness
+  vec3 sc = vec3(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz), length(modelMatrix[2].xyz));
+  vec3 ray = refract(fwd, normalize(vWN), 1.0 / uIor) * uThick * sc;
+  vec4 ndc = projectionMatrix * viewMatrix * vec4(vWPos + ray, 1.0);
+  vec2 uv = ndc.xy / ndc.w * 0.5 + 0.5;
+  float a = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2831853;
+  vec3 col = vec3(0.0);
+  for (int i = 0; i < TAPS; i++) col += textureLod(tBack, uv + vogel(i, a) * uSpread / uRes, uLod).rgb;
+  col /= float(TAPS);
+  // Fresnel: black, overlay, 60%
+  float f = clamp(0.14 + pow(abs(1.0 + dot(fwd, normalize(vWN))), 2.0), 0.0, 1.0) * 0.6;
+  vec3 ov = mix(2.0 * col - 1.0, vec3(0.0), step(col, vec3(0.5)));
+  col = clamp(mix(col, ov, f), 0.0, 1.0);
+  // Matcap, screen
+  vec3 vd = normalize(vViewPos);
+  vec3 x = normalize(vec3(vd.z, 0.0, -vd.x));
+  vec3 y = cross(vd, x);
+  vec3 m = texture2D(tMatcap, vec2(dot(x, normal), dot(y, normal)) * 0.495 + 0.5).rgb;
+  col = 1.0 - (1.0 - col) * (1.0 - m);
+  gl_FragColor = vec4(col * uGain, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+async function loadFigure() {
+  const buf = await (await fetch(BASE + 'fig.bin')).arrayBuffer();
+  const hl = new DataView(buf).getUint32(0, true);
+  const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl)));
+  let off = 4 + hl; off += (4 - off % 4) % 4;
+  await MeshoptDecoder.ready;
+  const vb = new Uint8Array(head.nv * 12);
+  MeshoptDecoder.decodeVertexBuffer(vb, head.nv, 12, new Uint8Array(buf, off, head.vb));
+  const ib = new Uint16Array(head.ni);
+  MeshoptDecoder.decodeIndexBuffer(new Uint8Array(ib.buffer), head.ni, 2, new Uint8Array(buf, off + head.vb, head.ib));
+  const q = new Int16Array(vb.buffer), pos = new Float32Array(head.nv * 3), nor = new Float32Array(head.nv * 3);
+  for (let i = 0; i < head.nv; i++) for (let k = 0; k < 3; k++) {
+    pos[i * 3 + k] = q[i * 6 + k] / 32767 * head.half + head.ctr[k];
+    nor[i * 3 + k] = q[i * 6 + 3 + k] / 32767;
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(pos, 3));
+  g.setAttribute('normal', new BufferAttribute(nor, 3));
+  g.setIndex(new BufferAttribute(ib, 1));
+  return g;
+}
+
+function textGeometry(d) {
+  const p = d.p, pos = new Float32Array(p.length / 2 * 3);
+  for (let i = 0, j = 0; i < p.length; i += 2, j += 3) { pos[j] = p[i]; pos[j + 1] = p[i + 1]; }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(pos, 3));
+  g.setIndex(d.i);
+  return g;
+}
+
+export async function start(canvas, opt = {}) {
+  const lite = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
+  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setClearColor(0x000000, 0);
+  const dpr = () => Math.min(devicePixelRatio || 1, lite ? 1.5 : 2);
+
+  const [figGeo, texts, matcap] = await Promise.all([
+    loadFigure(),
+    fetch(BASE + 'text.json').then(r => r.json()),
+    new TextureLoader().loadAsync(BASE + 'matcap.webp')
+  ]);
+  matcap.colorSpace = SRGBColorSpace;
+
+  const cam = new OrthographicCamera(-1, 1, 1, -1, -100000, 100000);
+  cam.position.set(0, 0, 1000);
+
+  // the title: drawn on screen and, once per resize, into the target the glass looks through
+  const textMat = new MeshBasicMaterial({ color: new Color(PINK) });
+  const geoOne = textGeometry(texts.one), geoTwo = textGeometry(texts.two);
+  const title = new Mesh(geoOne, textMat);
+  title.scale.setScalar(TEXT_SCALE);
+  const back = new Scene(); back.add(title);
+
+  const rt = new WebGLRenderTarget(2, 2, { generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, samples: 0 });
+  const mat = new ShaderMaterial({
+    vertexShader: VERT, fragmentShader: FRAG,
+    uniforms: {
+      tBack: { value: rt.texture }, tMatcap: { value: matcap }, uRes: { value: new Vector2(1, 1) },
+      uLod: { value: 1.0 }, uSpread: { value: 3 }, uThick: { value: 60 }, uIor: { value: 1.08 }, uGain: { value: 1 }
+    }
+  });
+  const fig = new Mesh(figGeo, mat);
+  fig.matrixAutoUpdate = false;
+  fig.matrix.fromArray(FIG_MATRIX);
+  const follow = new Group(); follow.add(fig);
+  const front = new Scene(); front.add(follow);
+
+  // size: the same rules the page used for her Spline scene
+  let W = 0, H = 0, upright = false, dirtyBack = true;
+  function resize() {
+    W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return;
+    upright = innerWidth <= 900 && innerHeight > innerWidth * 1.15;
+    title.geometry = upright ? geoTwo : geoOne;
+    cam.left = -W / 2; cam.right = W / 2; cam.top = H / 2; cam.bottom = -H / 2;
+    cam.zoom = opt.zoom ? opt.zoom : upright ? Z0 * Math.min(W * .8 / 260, H * .5 / 178) : Z0 * Math.min(W * (W <= 900 ? .88 : .57), H * 1.1) / 415;
+    cam.updateProjectionMatrix();
+    const r = dpr();
+    renderer.setPixelRatio(r); renderer.setSize(W, H, false);
+    // her scene renders what is behind the glass at half size; the blur below is in those pixels
+    rt.setSize(Math.max(2, Math.round(W * r / 2)), Math.max(2, Math.round(H * r / 2)));
+    mat.uniforms.uRes.value.set(W * r, H * r);
+    mat.uniforms.uSpread.value = 3 * r;
+    dirtyBack = true; want();
+  }
+
+  // Follow: target = cursor on the screen plane; 1/10 of the way per 60 Hz frame, back home at 1/9.9 when the cursor leaves
+  const tgt = [0, 0]; let damp = 10, home = true, last = 0, raf = 0, running = true;
+  function aim(cx, cy) {
+    const r = canvas.getBoundingClientRect();
+    tgt[0] = (cx - r.left - r.width / 2) / cam.zoom; tgt[1] = -(cy - r.top - r.height / 2) / cam.zoom;
+    damp = 10; home = false; want();
+  }
+  function leave() { tgt[0] = tgt[1] = 0; damp = 80 / 9 + 1; home = true; want(); }
+  const coarse = matchMedia('(hover: none), (pointer: coarse)').matches;
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || !coarse) aim(e.clientX, e.clientY); }, { passive: true });
+  // her scene returns the figure when the cursor leaves the canvas (not when it passes over the captions on top of it)
+  canvas.addEventListener('pointerleave', e => { const r = canvas.getBoundingClientRect();
+    if (e.clientX <= r.left || e.clientX >= r.right || e.clientY <= r.top || e.clientY >= r.bottom) leave(); });
+  document.documentElement.addEventListener('pointerleave', leave);
+  let touched = -1e9;
+  addEventListener('pointerdown', e => { if (coarse) { touched = performance.now(); aim(e.clientX, e.clientY); } }, { passive: true });
+  // no cursor on a phone: a slow invisible one circles the screen (as before), a touch takes over for 4 s
+  const wander = !opt.still && coarse && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function frame(now) {
+    raf = 0; if (!running) return;
+    const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60; last = now;
+    if (wander && now - touched > 4000) {
+      const t = now / 1000;
+      tgt[0] = W * .26 * Math.sin(t * .45) / cam.zoom; tgt[1] = -H * .22 * Math.sin(t * .7 + 1) / cam.zoom; damp = 10;
+    }
+    const k = 1 - Math.pow(1 - 1 / damp, dt * 60);
+    const p = follow.position;
+    p.x += (tgt[0] - p.x) * k; p.y += (tgt[1] - p.y) * k;
+    const moving = Math.abs(tgt[0] - p.x) + Math.abs(tgt[1] - p.y) > 0.5 / cam.zoom;
+    if (!moving) { p.x = tgt[0]; p.y = tgt[1]; }
+    draw();
+    if (moving || wander) want(); else last = 0;
+  }
+  function want() { if (!raf && running) raf = requestAnimationFrame(frame); }
+  function draw() {
+    if (dirtyBack) { renderer.setRenderTarget(rt); renderer.clear(); renderer.render(back, cam); renderer.setRenderTarget(null); dirtyBack = false; }
+    renderer.autoClear = false; renderer.clear();
+    renderer.render(back, cam); renderer.render(front, cam);
+    renderer.autoClear = true;
+  }
+
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+  draw();
+  return {
+    shift: () => [follow.position.x * cam.zoom, -follow.position.y * cam.zoom],
+    play() { if (!running) { running = true; last = 0; want(); } },
+    stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
+    set(k, v) { if (k in mat.uniforms) { mat.uniforms[k].value = v; want(); } },
+    aim, leave, renderer, draw
+  };
+}

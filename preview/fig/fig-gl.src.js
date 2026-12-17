@@ -147,7 +147,8 @@ export async function start(canvas, opt = {}) {
     cam.zoom = opt.zoom ? opt.zoom : upright ? Z0 * Math.min(W * .88 / 260, H * .5 / 178) : Z0 * Math.min(W * (W <= 900 ? .88 : .57), H * 1.1) / 415;
     cam.updateProjectionMatrix();
     // larger on screen, not deeper: the title keeps cutting through the glass the same way
-    const k = upright && !opt.zoom ? Math.max(1, Math.min(1.35, H * .5 / (figH * cam.zoom))) : 1;
+    // opt.scale (phone variants page): the figure smaller or larger than that, the title stays as it is
+    const k = (upright && !opt.zoom ? Math.max(1, Math.min(1.35, H * .5 / (figH * cam.zoom))) : 1) * (opt.scale || 1);
     big.scale.set(k, k, 1);
     const r = dpr();
     renderer.setPixelRatio(r); renderer.setSize(W, H, false);
@@ -166,31 +167,77 @@ export async function start(canvas, opt = {}) {
     damp = 10; home = false; want();
   }
   function leave() { tgt[0] = tgt[1] = 0; damp = 80 / 9 + 1; home = true; want(); }
-  const coarse = matchMedia('(hover: none), (pointer: coarse)').matches;
-  addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || !coarse) aim(e.clientX, e.clientY); }, { passive: true });
+  // opt.touch: behave as on a phone (the variants page shows phones in frames on a computer)
+  const coarse = !!opt.touch || matchMedia('(hover: none), (pointer: coarse)').matches;
+  addEventListener('pointermove', e => { if (!opt.touch && (e.pointerType === 'mouse' || !coarse)) aim(e.clientX, e.clientY); }, { passive: true });
   // her scene returns the figure when the cursor leaves the canvas (not when it passes over the captions on top of it)
   canvas.addEventListener('pointerleave', e => { const r = canvas.getBoundingClientRect();
     if (e.clientX <= r.left || e.clientX >= r.right || e.clientY <= r.top || e.clientY >= r.bottom) leave(); });
   document.documentElement.addEventListener('pointerleave', leave);
   let touched = -1e9;
   addEventListener('pointerdown', e => { if (coarse) { touched = performance.now(); aim(e.clientX, e.clientY); } }, { passive: true });
-  // no cursor on a phone: a slow invisible one circles the screen (as before), a touch takes over for 4 s
-  const wander = !opt.still && coarse && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // no cursor on a phone: a slow invisible one circles the screen (as before), a touch takes over for 4 s.
+  // opt.motion picks another way for phones (variants page): 'tilt' follows how the phone is tilted (gyroscope),
+  // 'finger' follows the finger while it is on the screen, also during scrolling, 'scroll' turns and lifts the figure
+  // as the first screen scrolls away; opt.amp is how far the invisible cursor goes (1 = as before)
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motion = opt.still || calm ? 'none' : coarse ? (opt.motion || 'wander') : 'mouse';
+  const amp = opt.amp || 1;
+  let wander = motion === 'wander' || motion === 'tilt' || (motion === 'finger' && opt.drift !== false) || motion === 'scroll';
+  const wx = motion === 'wander' ? .26 * amp : .1 * amp, wy = motion === 'wander' ? .22 * amp : .08 * amp;
+  let tiltOn = false, tb = null, tx = 0, ty = 0, sp = 0;
+  function onTilt(e) {
+    if (e.gamma == null) return;
+    if (!tiltOn) { tiltOn = true; touched = -1e9; }
+    // her Follow at the cursor, with the phone as the cursor: 20 degrees of tilt reach the edge of the screen;
+    // the rest angle is where the phone was held at first and drifts slowly to how it is held now
+    const b = Math.max(-80, Math.min(80, e.beta)), g = Math.max(-60, Math.min(60, e.gamma));
+    if (tb == null) tb = [b, g]; tb[0] += (b - tb[0]) * .01; tb[1] += (g - tb[1]) * .01;
+    tx = Math.max(-1, Math.min(1, (g - tb[1]) / 20)); ty = Math.max(-1, Math.min(1, (b - tb[0]) / 20));
+    want();
+  }
+  function tilt() {
+    const D = window.DeviceOrientationEvent; if (!D) return Promise.resolve(false);
+    const go = () => { addEventListener('deviceorientation', onTilt, { passive: true }); return true; };  // the same listener is added once
+    // iPhone asks once, and only from a tap
+    if (typeof D.requestPermission === 'function') return D.requestPermission().then(r => r === 'granted' && go()).catch(() => false);
+    return Promise.resolve(go());
+  }
+  // Android gives the gyroscope at once; an iPhone sends nothing until tilt() is called from a tap
+  if (motion === 'tilt') addEventListener('deviceorientation', onTilt, { passive: true });
+  if (motion === 'finger') {
+    const fin = e => { const t = e.touches[0]; if (t) { touched = performance.now() + 6e4; aim(t.clientX, t.clientY); } };
+    addEventListener('touchstart', fin, { passive: true }); addEventListener('touchmove', fin, { passive: true });
+    addEventListener('touchend', e => { if (!e.touches.length) { touched = performance.now() - 2500; leave(); } }, { passive: true });
+    if (opt.touch) {   // a mouse held down stands for the finger
+      addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && e.buttons) { touched = performance.now() + 6e4; aim(e.clientX, e.clientY); } }, { passive: true });
+      addEventListener('pointerup', e => { if (e.pointerType === 'mouse') { touched = performance.now() - 2500; leave(); } });
+    }
+  }
+  if (motion === 'scroll') addEventListener('scroll', () => { sp = Math.min(1, scrollY / Math.max(1, H)); want(); }, { passive: true });
 
   function frame(now) {
     raf = 0; if (!running) return;
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60; last = now;
-    if (wander && now - touched > 4000) {
+    if (tiltOn && now - touched > 4000) {
+      tgt[0] = W * .34 * tx / cam.zoom; tgt[1] = -H * .26 * ty / cam.zoom; damp = 10;
+    } else if (wander && now - touched > 4000) {
       const t = now / 1000;
-      tgt[0] = W * .26 * Math.sin(t * .45) / cam.zoom; tgt[1] = -H * .22 * Math.sin(t * .7 + 1) / cam.zoom; damp = 10;
+      tgt[0] = W * wx * Math.sin(t * .45) / cam.zoom; tgt[1] = -H * wy * Math.sin(t * .7 + 1) / cam.zoom; damp = 10;
+      if (motion === 'scroll') { tgt[0] *= 1 - sp; tgt[1] = tgt[1] * (1 - sp) + H * .35 * sp / cam.zoom; }
     }
     const k = 1 - Math.pow(1 - 1 / damp, dt * 60);
     const p = follow.position;
     p.x += (tgt[0] - p.x) * k; p.y += (tgt[1] - p.y) * k;
-    const moving = Math.abs(tgt[0] - p.x) + Math.abs(tgt[1] - p.y) > 0.5 / cam.zoom;
+    let moving = Math.abs(tgt[0] - p.x) + Math.abs(tgt[1] - p.y) > 0.5 / cam.zoom;
+    if (motion === 'scroll') {
+      // the figure turns a quarter as the first screen leaves
+      const r = sp * Math.PI / 2; follow.rotation.z += (r - follow.rotation.z) * k;
+      if (Math.abs(r - follow.rotation.z) > 1e-3) moving = true;
+    }
     if (!moving) { p.x = tgt[0]; p.y = tgt[1]; }
     draw();
-    if (moving || wander) want(); else last = 0;
+    if (moving || wander || tiltOn) want(); else last = 0;
   }
   function want() { if (!raf && running) raf = requestAnimationFrame(frame); }
   function draw() {
@@ -208,6 +255,6 @@ export async function start(canvas, opt = {}) {
     play() { if (!running) { running = true; last = 0; want(); } },
     stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
     set(k, v) { if (k in mat.uniforms) { mat.uniforms[k].value = v; want(); } },
-    aim, leave, renderer, draw
+    aim, leave, renderer, draw, tilt, motion, tilting: () => tiltOn
   };
 }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Natalia Makienko</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;900&family=IBM+Plex+Mono:wght@400&display=swap">
 <style>
 /* шаг 1: первый экран. Фон и чернила нейтральные, цвет только у рисунка (синий, как у annaamb) */
 :root{--paper:#F7F6F4;--ink:#111;--crayon:#4A6FC0;--m:40px}
@@ -126,26 +126,17 @@ a{color:inherit;text-decoration:none}
 .book canvas{position:absolute;left:-10%;top:-12%;width:120%;height:124%}
 /* евробуклет: лист А4 в три панели; сначала открывается левая (обложка), потом правая, получается полотно из трёх полос */
 
-/* Contact: белый экран, по центру кружевной конверт. Слои из одного фото (contact/build.py), поэтому кружево не меняется:
-   клапан лежит сложенным на конверте (тот же клапан, повёрнутый на 180° вокруг сгиба), плавно поднимается, потом лист выезжает */
-body:has(#contact.on){--paper:#fff;--ink:#111}
-.contact.on{display:grid;place-items:center;padding:0 var(--m) var(--m);min-height:0;container-type:size}
-.env{position:relative;width:min(72cqw,72cqh*1024/1160);aspect-ratio:1024/1160;perspective:2400px}
-.env:not(.go){visibility:hidden}
-.env img{position:absolute;inset:0;width:100%;height:100%;display:block}
-.env .slot{position:absolute;inset:0;clip-path:polygon(20.02% -12.93%,20.12% 31.29%,20.90% 46.29%,21.68% 47.07%,22.46% 47.67%,23.24% 48.45%,24.02% 49.22%,24.80% 49.91%,25.59% 50.60%,26.37% 51.38%,27.15% 52.07%,27.93% 52.76%,28.71% 53.53%,29.49% 54.22%,30.27% 54.91%,31.05% 55.52%,31.84% 56.38%,32.62% 56.98%,33.40% 57.84%,34.18% 58.45%,34.96% 59.22%,35.74% 59.91%,36.52% 60.69%,37.30% 61.47%,38.09% 62.16%,38.87% 62.93%,39.65% 63.62%,40.43% 64.40%,41.21% 65.09%,41.99% 65.34%,42.77% 65.34%,43.55% 65.09%,44.34% 65.09%,45.12% 65.17%,45.90% 65.09%,46.68% 64.91%,47.46% 65.00%,48.24% 65.09%,49.02% 65.09%,49.80% 65.17%,50.59% 65.17%,51.37% 65.17%,52.15% 65.17%,52.93% 65.17%,53.71% 65.26%,54.49% 65.26%,55.27% 65.17%,56.05% 65.34%,56.84% 65.34%,57.62% 65.34%,58.40% 65.52%,59.18% 65.52%,59.96% 64.57%,60.74% 63.71%,61.52% 63.19%,62.30% 62.24%,63.09% 61.47%,63.87% 60.95%,64.65% 60.17%,65.43% 59.31%,66.21% 58.53%,66.99% 57.84%,67.77% 56.98%,68.55% 56.12%,69.34% 55.43%,70.12% 54.74%,70.90% 53.97%,71.68% 53.19%,72.46% 52.33%,73.24% 51.47%,74.02% 50.78%,74.80% 50.09%,75.59% 49.40%,76.37% 48.62%,77.15% 47.84%,77.93% 46.98%,78.71% 46.29%,79.10% 31.29%,79.20% -12.93%)}
-.env .fd,.env .fu{transform-origin:50% 34.31%}
-.env .fd{opacity:0}
-/* клапан идёт одним движением: до вертикали он поверх листа (fd), после — под ним (fu); ребром не виден */
-.env.go .fd{animation:fd 1.3s cubic-bezier(.4,0,.8,.6) 1.1s both}
-.env.go .fu{animation:fu 1.3s cubic-bezier(.2,.4,.6,1) 2.4s both}
-/* лист лежит внутри с самого начала и двигается, только когда клапан открыт; в начале его верх стоит на линии сгиба */
-.env.go .letter{animation:letter 1.4s cubic-bezier(.35,0,.15,1) 3.6s both}
-/* сложенный клапан чуть вытянут вниз и с тенью по краям, чтобы закрытый конверт был закрыт целиком и лист не выглядывал по бокам */
-@keyframes fd{0%{opacity:1;transform:rotateX(180deg) scale(1,1.3)}99%{opacity:1;transform:rotateX(91deg) scale(1,1)}100%{opacity:0;transform:rotateX(90deg) scale(1,1)}}
-@keyframes fu{0%{opacity:0;transform:rotateX(90deg)}1%{opacity:1;transform:rotateX(89deg)}100%{opacity:1;transform:none}}
-@keyframes letter{from{transform:translateY(4.31%)}to{transform:none}}
-@media (prefers-reduced-motion:reduce){.env.go *{animation:none!important}}
+/* Contact: по макету Натали — Hi!, фото, подпись моно-шрифтом, ссылки внизу. Конверт убран (остался в истории git, коммит перед «новая страница контактов») */
+.contact.on{display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;text-align:center;padding:2dvh var(--m) 4dvh;min-height:0;font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+.contact .hi{font-size:14px}
+.contact figure{align-self:center;display:grid;justify-items:center;gap:clamp(24px,7dvh,64px);min-height:0;max-width:100%}
+.contact img{width:clamp(220px,24vw,340px);height:auto;aspect-ratio:3/2;object-fit:cover;display:block;background:#ddd}
+.contact figcaption{font-size:clamp(14px,1.6vw,22px);line-height:1.45;text-transform:uppercase;letter-spacing:.01em;max-width:34ch}
+@media (min-width:900px){.contact figcaption{max-width:none}}
+.contact nav{display:flex;gap:clamp(28px,5vw,64px);font-size:14px}
+.contact nav a{transition:filter .25s,opacity .25s}
+.contact nav a[aria-current]{text-decoration:underline;text-underline-offset:4px}
+@media (hover:hover){.contact nav:has(a:hover) a:not(:hover){filter:blur(2px);opacity:.5}}
 </style>
 </head>
 <body>
@@ -169,11 +160,12 @@ body:has(#contact.on){--paper:#fff;--ink:#111}
 </main>
 
 <main class="contact page" id="contact" aria-label="Contact">
-  <div class="env" id="env" role="img" aria-label="Кружевной конверт открывается, из него выглядывает лист">
-    <img src="contact/base.jpg" alt=""><img class="fu" src="contact/flap.webp" alt="">
-    <div class="slot"><img class="letter" src="contact/letter.webp" alt=""></div>
-    <img class="fd" src="contact/flap-closed.webp" alt="">
-  </div>
+  <p class="hi">Hi!</p>
+  <figure>
+    <img src="contact/natalia.webp" alt="Наталья Макиенко" width="960" height="640">
+    <figcaption>Natalia Makienko, editorial designer. Thank you for coming</figcaption>
+  </figure>
+  <nav aria-label="Contact"><a href="#/artworks">artworks</a><a href="#">about</a><a href="#/contact" aria-current="page">contact</a></nav>
 </main>
 
 <main class="case page" id="case">
@@ -344,9 +336,6 @@ function route(){const h=location.hash,m=h.match(/^#\/work\/(\d+)$/),w=m&&WORKS[
   for(const v of ["home","artworks","case","contact"])document.getElementById(v).classList.toggle("on",v===id);
   document.querySelector(".mid").toggleAttribute("aria-current",id==="artworks"||id==="case");
   document.querySelector(".big").toggleAttribute("aria-current",id==="contact");
-  // конверт открывается при каждом заходе, но только когда все слои загружены
-  const env=document.getElementById("env");env.classList.remove("go");
-  if(id==="contact")Promise.all([...env.querySelectorAll("img")].map(i=>i.decode().catch(()=>{}))).then(()=>location.hash==="#/contact"&&env.classList.add("go"));
   const c=document.getElementById("case");c.classList.remove("settled");clearTimeout(timer);
   if(w){document.getElementById("cTitle").textContent=w[0];document.getElementById("cKind").textContent=w[1];
     const key=w[1].split(" ")[0];cInfo.innerHTML=INFO[key]||INFO0;cInfo.scrollTop=0;

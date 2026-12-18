@@ -8,12 +8,12 @@
  ],
  "cover": "../mag/p-1.jpg",
  "surface": {
-  "material": "laminate",
+  "material": "flat",
   "finish": "ink"
  },
  "backCover": "mag-back.webp",
  "backSurface": {
-  "material": "laminate",
+  "material": "flat",
   "finish": "ink"
  },
  "settings": {

@@ -127,15 +127,16 @@ a{color:inherit;text-decoration:none}
 /* евробуклет: лист А4 в три панели; сначала открывается левая (обложка), потом правая, получается полотно из трёх полос */
 
 /* Contact: по макету Натали — Hi!, фото, подпись моно-шрифтом, ссылки внизу. Конверт убран (остался в истории git, коммит перед «новая страница контактов») */
-.contact.on{display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;text-align:center;padding:2dvh var(--m) 4dvh;min-height:0;font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
-.contact .hi{font-size:14px}
-.contact figure{align-self:center;display:grid;justify-items:center;gap:clamp(24px,7dvh,64px);min-height:0;max-width:100%}
-.contact img{width:clamp(220px,24vw,340px);height:auto;aspect-ratio:3/2;object-fit:cover;display:block;background:#ddd}
-.contact figcaption{font-size:clamp(14px,1.6vw,22px);line-height:1.45;text-transform:uppercase;letter-spacing:.01em;max-width:34ch}
+.contact.on{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;text-align:center;padding:0 var(--m) 4dvh;min-height:0;font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+.contact .stack{align-self:center;display:grid;justify-items:center;gap:20px;max-width:100%}
+.contact figure{display:grid;justify-items:center;width:100%}
+.contact .hi{font-size:14px;line-height:1;margin-bottom:4px}
+.contact img{width:clamp(200px,20vw,285px);height:auto;aspect-ratio:3/2;object-fit:cover;display:block;background:#ddd}
+.contact figcaption{font-size:20px;line-height:31px;text-transform:uppercase;max-width:30ch}
 @media (min-width:900px){.contact figcaption{max-width:none}}
+@media (max-width:600px){.contact figcaption{font-size:16px;line-height:25px}}
 .contact nav{display:flex;gap:clamp(28px,5vw,64px);font-size:14px}
-.contact nav a{transition:filter .25s,opacity .25s}
-.contact nav a[aria-current]{text-decoration:underline;text-underline-offset:4px}
+.contact nav a,.contact nav span{transition:filter .25s,opacity .25s}
 @media (hover:hover){.contact nav:has(a:hover) a:not(:hover){filter:blur(2px);opacity:.5}}
 </style>
 </head>
@@ -160,12 +161,14 @@ a{color:inherit;text-decoration:none}
 </main>
 
 <main class="contact page" id="contact" aria-label="Contact">
-  <p class="hi">Hi!</p>
-  <figure>
-    <img src="contact/natalia.webp" alt="Наталья Макиенко" width="960" height="640">
-    <figcaption>Natalia Makienko, editorial designer. Thank you for coming</figcaption>
-  </figure>
-  <nav aria-label="Contact"><a href="#/artworks">artworks</a><a href="#">about</a><a href="#/contact" aria-current="page">contact</a></nav>
+  <div class="stack">
+    <p class="hi">Hi!</p>
+    <figure>
+      <img src="contact/natalia.webp" alt="Наталья Макиенко" width="960" height="640">
+      <figcaption style="margin-top:20px">Natalia Makienko, editorial designer. Thank you for coming</figcaption>
+    </figure>
+  </div>
+  <nav aria-label="Contact"><span>tg</span><span>mail</span><span>phone</span></nav>
 </main>
 
 <main class="case page" id="case">

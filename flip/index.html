@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Флипбук</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500&display=swap">
+<style>
+/* плеер встраивается окном (iframe) в главную и в кейс журнала; фон прозрачный, видна бумага сайта */
+:root{--ink:#111}
+@media (prefers-color-scheme:dark){:root:not(.light){--ink:#F1EFEC}}
+:root.dark{--ink:#F1EFEC}:root.light{--ink:#111}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;color:var(--ink);font:500 11px/1 "Inter",Helvetica,sans-serif;text-transform:uppercase;letter-spacing:.03em}
+#stage{position:absolute;inset:0 0 44px;touch-action:none;cursor:grab}
+#stage canvas{display:block;width:100%;height:100%}
+button{font:inherit;text-transform:inherit;letter-spacing:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:999px;padding:6px 11px;cursor:pointer;transition:background .2s,color .2s}
+@media (hover:hover){button:hover:not(:disabled){background:var(--ink);color:#F7F6F4}:root.dark button:hover:not(:disabled){color:#1B1A19}}
+button:disabled{opacity:.25;cursor:default}
+button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+footer{position:absolute;left:0;right:0;bottom:6px;display:flex;align-items:center;justify-content:center;gap:10px}
+footer .sp{flex:0 0 14px}
+#position{min-width:9em;text-align:center;opacity:.6}
+#close-book{position:absolute;left:50%;bottom:52px;transform:translateX(-50%)}
+#loading{position:absolute;inset:0;display:grid;place-items:center;opacity:.5}
+dialog{width:100vw;height:100vh;max-width:none;max-height:none;margin:0;border:0;padding:16px;background:#F7F6F4;color:#111;text-align:right}
+dialog img{display:block;max-width:100%;max-height:calc(100vh - 70px);margin:12px auto 0;box-shadow:0 0 0 1px #0001}
+.fallback{display:block;max-width:90%;max-height:90%;margin:auto;position:absolute;inset:0}
+@media (max-width:520px){footer{gap:6px}#position{min-width:0}#fullscreen,footer .sp{display:none}}
+/* header из оригинала не нужен: название работы уже стоит на странице сайта */
+header{display:none}
+</style>
+<body>
+<div id="stage" aria-label="Журнал: тяните страницу за край или нажимайте стрелки"></div>
+<header><span></span></header>
+<button id="close-book" hidden>закрыть</button>
+<footer>
+  <button id="previous" aria-label="Назад">←</button><span id="position">обложка</span><button id="next" aria-label="Дальше">→</button>
+  <span class="sp"></span><button id="sound">звук вкл</button><button id="inspect">крупно</button><button id="fullscreen">во весь экран</button>
+</footer>
+<div id="loading">открываю…</div>
+<dialog id="detail"><button id="detail-close">закрыть ✕</button><img id="detail-image" alt="Страница крупно"></dialog>
+<script>
+// тема как у сайта: родитель передаёт ?theme=dark|light, иначе системная
+const th=new URLSearchParams(location.search).get("theme");if(th==="dark"||th==="light")document.documentElement.classList.add(th);
+</script>
+<script src="leaf.js?v=1"></script>
+</body>
+</html>

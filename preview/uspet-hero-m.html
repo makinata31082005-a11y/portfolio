@@ -31,6 +31,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);-
 .next h2{margin:0;font:700 28px/1.1 var(--head);text-transform:uppercase;text-align:center}
 .next p{margin:8px 0 0;text-align:center;color:var(--dim)}
 .ghost{height:120px;margin-top:32px;border-radius:16px;background:#232323}
+/* вариант А: цифры сверху, фигура по центру того, что осталось между ними и «О проекте» */
+.screen .head{padding-top:calc(20px + env(safe-area-inset-top))}
+.screen .head .hstats{border-top:0;padding:0 0 14px;border-bottom:1px solid var(--line)}
+.screen .mid{position:relative;flex:1;min-height:300px;margin:0 -20px}
+.screen .mid canvas{height:100%}
+.screen .mid .room{height:100%}
+.screen .mid+.tail{margin-top:0}
 /* кнопка «Включить наклон» для iPhone: там гироскоп даётся только по касанию */
 .tilt{display:none;position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--ch) - 52px);z-index:2;border:1px solid var(--line);background:rgba(28,28,28,.8);color:var(--ink);border-radius:99px;padding:8px 16px;font:500 14px var(--body)}
 .tilt.show{display:block}
@@ -59,9 +66,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);-
 <script type="module">
 import {start} from './fig/fig-gl.js?v=3';
 const V={
-  a:{n:'А. Всё на одном экране',ch:'56svh',scale:.8,motion:'tilt',
-     m:'Фигура в верхней половине экрана, под ней «О проекте» и цифры, весь первый экран без прокрутки. Двигается от наклона телефона (гироскоп), как у мыши: наклон 20° доводит её до края. Пока наклон не включён, медленно плавает рядом с заголовком.',
-     lay:'one'},
+  a:{n:'А. Всё на одном экране',ch:'100%',scale:.8,motion:'tilt',
+     m:'Цифры наверху, фигура с названием по центру свободного места, внизу «О проекте». Двигается от наклона телефона (гироскоп): наклон 20° доводит её до края. На iPhone наклон включается первым касанием экрана, без кнопки. До этого фигура медленно плавает рядом с заголовком.',
+     lay:'top'},
   b:{n:'Б. Фигура в окне',ch:'74svh',scale:.85,motion:'finger',
      m:'Название и фигура занимают три четверти экрана, внизу цифры, подписи сразу ниже. Фигура идёт за пальцем, пока он на экране, даже во время прокрутки, и возвращается, когда палец убран.',
      lay:'stats'},
@@ -86,6 +93,7 @@ if(!key&&innerWidth>900){
   const k=V[key]?key:'a', x=V[k];
   const top=`<canvas aria-hidden="true"></canvas><div class="room"></div><button class="tilt" type="button">Включить наклон</button>`;
   const body={
+    top:`<div class="screen"><div class="head">${stats}</div><div class="mid">${top}</div><div class="tail">${about}</div></div>${author}`,
     one:`<div class="screen">${top}<div class="tail">${about}${stats}</div></div>${author}`,
     stats:`<div class="screen">${top}<div class="tail">${stats}</div></div>${about}${author}`,
     below:`${top}<div style="height:12px"></div>${about}${author}${stats}`
@@ -100,9 +108,13 @@ if(!key&&innerWidth>900){
     // фигура засыпает, когда первый экран ушёл
     new IntersectionObserver(es=>es[0].isIntersecting?f.play():f.stop()).observe(c);
     const b=hero.querySelector('.tilt');
-    // iPhone: гироскоп молчит, пока не разрешили касанием, тогда показываем кнопку
-    if(x.motion==='tilt'&&!q.get('wall')&&typeof(window.DeviceOrientationEvent||{}).requestPermission==='function')
-      setTimeout(()=>{if(!f.tilting()){b.classList.add('show');b.onclick=()=>f.tilt().then(()=>b.classList.remove('show'))}},1500);
+    // iPhone: гироскоп молчит, пока его не разрешили касанием. Кнопки нет: разрешение просим при первом касании
+    // экрана в любом месте (Safari даёт его только из касания, а не из прокрутки); Android даёт наклон сразу
+    if(x.motion==='tilt'&&!q.get('wall')&&typeof(window.DeviceOrientationEvent||{}).requestPermission==='function'){
+      let asked=false;const ask=()=>{if(asked||f.tilting())return;asked=true;f.tilt().then(ok=>{if(ok)off();else asked=false})};
+      const off=()=>{removeEventListener('touchend',ask);removeEventListener('click',ask)};
+      addEventListener('touchend',ask,{passive:true});addEventListener('click',ask);
+    }
   }).catch(e=>console.error(e));
 }
 </script>

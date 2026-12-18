@@ -3,10 +3,10 @@
  "title": "GUTTER",
  "binding": "magazine",
  "pages": [
-  "../mag/p-2.jpg",
-  "../mag/p-3.jpg"
+  "pg/mag/p-2.webp",
+  "pg/mag/p-3.webp"
  ],
- "cover": "../mag/p-1.jpg",
+ "cover": "pg/mag/p-1.webp",
  "surface": {
   "material": "flat",
   "finish": "ink"

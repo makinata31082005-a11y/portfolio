@@ -3,19 +3,19 @@
  "title": "Seaside / Black Sea",
  "binding": "magazine",
  "pages": [
-  "../zine/p-3.jpg",
-  "../zine/p-4.jpg",
-  "../zine/p-5.jpg",
-  "../zine/p-6.jpg",
-  "../zine/p-7.jpg",
-  "../zine/p-8.jpg"
+  "pg/zine/p-3.webp",
+  "pg/zine/p-4.webp",
+  "pg/zine/p-5.webp",
+  "pg/zine/p-6.webp",
+  "pg/zine/p-7.webp",
+  "pg/zine/p-8.webp"
  ],
- "cover": "../zine/p-1.jpg",
+ "cover": "pg/zine/p-1.webp",
  "surface": {
   "material": "flat",
   "finish": "ink"
  },
- "backCover": "../zine/p-2.jpg",
+ "backCover": "pg/zine/p-2.webp",
  "backSurface": {
   "material": "flat",
   "finish": "ink"

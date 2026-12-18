@@ -149,7 +149,7 @@ a{color:inherit;text-decoration:none}
 
 <main class="page" id="home" aria-label="Главная">
   <h1>portfolio</h1>
-  <iframe class="flip" src="flip/?b=home" title="Портфолио в виде журнала: листайте страницы" allow="fullscreen; autoplay"></iframe>
+  <iframe class="flip" src="flip/?b=home&v=6" title="Портфолио в виде журнала: листайте страницы" allow="fullscreen; autoplay"></iframe>
   <p class="note n1">Designing it,<br>seeing it,<br>making it real.</p>
   <p class="note n2">Portfolio<br>graphic &amp;<br>editorial designer<span>Natalia Makienko</span><span>2026</span></p>
   <p class="note n3">Magazines<br>zines<br>websites<span>Saint Petersburg</span></p>
@@ -236,7 +236,7 @@ const siteHtml=x=>embed?`<div class="site-frame"><div class="site-win"><iframe s
 // журнал (первая работа) — 3D-флипбук с тенями и звуком перелистывания, плеер в flip/
 // буклет — свой плеер flip/fold.html: кнопки, звук и тени как у флипбука, но раскрывается гармошкой
 const FLIP={magazine:"mag",zine:"zine",newspaper:"news",booklet:"fold"};
-const flipHtml=f=>`<iframe class="flip-case" src="${f==="fold"?"flip/fold.html":"flip/?b="+f}" title="Издание: листайте страницы" allow="fullscreen; autoplay"></iframe>`;
+const flipHtml=f=>`<iframe class="flip-case" src="${f==="fold"?"flip/fold.html?v=6":"flip/?b="+f+"&v=6"}" title="Издание: листайте страницы" allow="fullscreen; autoplay"></iframe>`;
 const bookHtml=b=>`<div class="book closed-front" id="book" role="button" tabindex="0" aria-label="${b.label}: клик справа — вперёд, слева — назад, страницу можно тянуть за уголок"><canvas></canvas></div>`;
 function bindBook(b){const book=document.getElementById("book"),cv=book.querySelector("canvas"),ctx=cv.getContext("2d");
   const P=b.p.map(([src,alt])=>{if(typeof src!=="string")return src;const i=new Image();i.src=src;i.alt=alt;i.onload=()=>draw();return i});

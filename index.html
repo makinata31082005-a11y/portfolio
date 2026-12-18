@@ -139,6 +139,9 @@ a{color:inherit;text-decoration:none}
 .fold .l .in::after{background:linear-gradient(270deg,rgba(0,0,0,.07),transparent 6%)}.fold .r .in::after{background:linear-gradient(90deg,rgba(0,0,0,.07),transparent 6%)}
 .fold{transition:transform 1.1s cubic-bezier(.6,.05,.3,1)}.fold.s1{transform:translateX(16.67%)}
 .fold:focus{outline:none}
+.fold i::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .55s;background:linear-gradient(90deg,rgba(0,0,0,.2),transparent 70%)}
+.fold .l i::before{background:linear-gradient(270deg,rgba(0,0,0,.2),transparent 70%)}
+.fold.mv .l i::before,.fold.mv .r i::before{opacity:1}
 @media (prefers-reduced-motion:reduce){.fold>div{transition:none}}
 
 /* Contact: белый экран, по центру кружевной конверт. Слои из одного фото (contact/build.py), поэтому кружево не меняется:
@@ -235,7 +238,9 @@ const BOOKS={magazine:{r:1754/1241,staples:1,crease:1,label:"Журнал",p:[1,
 const foldHtml=()=>{const f=(n,a)=>`<i class="${n}"><img src="booklet/${a}.jpg?v=2" alt=""></i>`;
   return `<div class="fold" id="book" role="button" tabindex="0" aria-label="Евробуклет: клик раскрывает"><div class="m">${f("in","p-2")}</div><div class="r">${f("in","p-3")+f("out","flap")}</div><div class="l">${f("in","p-1")+f("out","cover")}</div></div>`};
 function bindFold(){const el=document.getElementById("book");let s=0;
-  const set=t=>{s=(t+3)%3;el.className="fold"+(s?" s"+s:"")};
+  // звук перелистывания из флипбука и тень на панели, пока она поворачивается
+  let snd;const play=()=>{try{snd=snd||new Audio("flip/sound/magazine.mp3");snd.currentTime=0;snd.volume=.65;snd.play().catch(()=>{})}catch(e){}};
+  const set=t=>{s=(t+3)%3;el.className="fold mv"+(s?" s"+s:"");play();clearTimeout(el.mvT);el.mvT=setTimeout(()=>el.classList.remove("mv"),1100)};
   el.onclick=()=>set(s+1);el.onkeydown=e=>{if(e.key==="ArrowRight"||e.key==="Enter")set(s+1);if(e.key==="ArrowLeft")set(s-1)};
   const pick=[["cover"],["p-1","p-2","flap"],["p-1","p-2","p-3"]];
   el.visible=()=>pick[s].map(n=>Object.assign(new Image(),{src:`booklet/${n}.jpg?v=2`,alt:"Панель буклета"}));el.go=d=>{set(s+d);showLb()}}
@@ -265,7 +270,7 @@ const siteHtml=x=>embed?`<div class="site-frame"><div class="site-win"><iframe s
   :`<a class="site-link" href="${x.url}" target="_blank" rel="noopener"><b>${x.url.replace(/^https:\/\//,"")}</b><span>открыть сайт ↗</span><small>${x.note}</small></a>`;
 // книга листается загибом уголка: тянуть мышкой/пальцем или кликнуть по половине разворота
 // журнал (первая работа) — 3D-флипбук с тенями и звуком перелистывания, плеер в flip/
-const FLIP={magazine:"mag",zine:"zine",newspaper:"news",booklet:"booklet"};
+const FLIP={magazine:"mag",zine:"zine",newspaper:"news"};
 const flipHtml=f=>`<iframe class="flip-case" src="flip/?b=${f}" title="Издание: листайте страницы" allow="fullscreen; autoplay"></iframe>`;
 const bookHtml=b=>`<div class="book closed-front" id="book" role="button" tabindex="0" aria-label="${b.label}: клик справа — вперёд, слева — назад, страницу можно тянуть за уголок"><canvas></canvas></div>`;
 function bindBook(b){const book=document.getElementById("book"),cv=book.querySelector("canvas"),ctx=cv.getContext("2d");

@@ -1,0 +1,40 @@
+{
+ "version": 3,
+ "title": "Youth Lens",
+ "binding": "magazine",
+ "pages": [
+  "../news/p-2.jpg?v=2",
+  "../news/p-3.jpg?v=2",
+  "../news/p-4.jpg?v=2",
+  "../news/p-5.jpg?v=2",
+  "../news/p-6.jpg?v=2",
+  "../news/p-7.jpg?v=2"
+ ],
+ "cover": "../news/p-1.jpg?v=2",
+ "surface": {
+  "material": "flat",
+  "finish": "ink"
+ },
+ "backCover": "../news/p-8.jpg?v=2",
+ "backSurface": {
+  "material": "flat",
+  "finish": "ink"
+ },
+ "settings": {
+  "background": "transparent",
+  "shadowDepth": 45,
+  "shadowBlur": 65,
+  "pageGloss": 18,
+  "pageLight": false,
+  "pageFormat": "auto",
+  "soundVolume": 65,
+  "paperSound": "magazine",
+  "staging": "gallery"
+ },
+ "audio": {
+  "soft": "sound/soft.mp3",
+  "classic": "sound/classic.mp3",
+  "magazine": "sound/magazine.mp3",
+  "card": "sound/card.mp3"
+ }
+}

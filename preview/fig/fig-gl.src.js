@@ -138,17 +138,22 @@ export async function start(canvas, opt = {}) {
   const front = new Scene(); front.add(follow);
 
   // size: the same rules the page used for her Spline scene
-  let W = 0, H = 0, upright = false, dirtyBack = true;
+  // opt.room() → {dy, h}: on a phone the figure and title sit in the free space between the numbers and the caption,
+  // dy px below the canvas centre and h px tall; the canvas itself covers the whole first screen, so nothing is cut off
+  let W = 0, H = 0, Hf = 0, offY = 0, upright = false, dirtyBack = true;
   function resize() {
     W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return;
     upright = innerWidth <= 900 && innerHeight > innerWidth * 1.15;
+    const rm = upright && opt.room ? opt.room() : null;
+    Hf = rm && rm.h > 0 ? rm.h : H; offY = rm ? rm.dy : 0;
     title.geometry = upright ? geoTwo : geoOne;
     cam.left = -W / 2; cam.right = W / 2; cam.top = H / 2; cam.bottom = -H / 2;
-    cam.zoom = opt.zoom ? opt.zoom : upright ? Z0 * Math.min(W * .88 / 260, H * .5 / 178) : Z0 * Math.min(W * (W <= 900 ? .88 : .57), H * 1.1) / 415;
+    cam.zoom = opt.zoom ? opt.zoom : upright ? Z0 * Math.min(W * .88 / 260, Hf * .5 / 178) : Z0 * Math.min(W * (W <= 900 ? .88 : .57), H * 1.1) / 415;
     cam.updateProjectionMatrix();
     // larger on screen, not deeper: the title keeps cutting through the glass the same way
     // opt.scale (phone variants page): the figure smaller or larger than that, the title stays as it is
-    const k = (upright && !opt.zoom ? Math.max(1, Math.min(1.35, H * .5 / (figH * cam.zoom))) : 1) * (opt.scale || 1);
+    const k = upright && !opt.zoom ? Math.max(1, Math.min(1.35, Hf * .5 / (figH * cam.zoom))) * (opt.scale || 1) : 1;
+    cam.position.y = offY / cam.zoom;
     big.scale.set(k, k, 1);
     const r = dpr();
     renderer.setPixelRatio(r); renderer.setSize(W, H, false);
@@ -163,7 +168,7 @@ export async function start(canvas, opt = {}) {
   const tgt = [0, 0]; let damp = 10, home = true, last = 0, raf = 0, running = true;
   function aim(cx, cy) {
     const r = canvas.getBoundingClientRect();
-    tgt[0] = (cx - r.left - r.width / 2) / cam.zoom; tgt[1] = -(cy - r.top - r.height / 2) / cam.zoom;
+    tgt[0] = (cx - r.left - r.width / 2) / cam.zoom; tgt[1] = -(cy - r.top - r.height / 2 - offY) / cam.zoom;
     damp = 10; home = false; want();
   }
   function leave() { tgt[0] = tgt[1] = 0; damp = 80 / 9 + 1; home = true; want(); }
@@ -198,13 +203,15 @@ export async function start(canvas, opt = {}) {
   }
   function tilt() {
     const D = window.DeviceOrientationEvent; if (!D) return Promise.resolve(false);
-    const go = () => { addEventListener('deviceorientation', onTilt, { passive: true }); return true; };  // the same listener is added once
+    // a fresh listener after the permission: Safari does not start sending to one that was added before it
+    const go = () => { removeEventListener('deviceorientation', tiltL); tiltL = e => onTilt(e); addEventListener('deviceorientation', tiltL, { passive: true }); return true; };
     // iPhone asks once, and only from a tap
     if (typeof D.requestPermission === 'function') return D.requestPermission().then(r => r === 'granted' && go()).catch(() => false);
     return Promise.resolve(go());
   }
   // Android gives the gyroscope at once; an iPhone sends nothing until tilt() is called from a tap
-  if (motion === 'tilt') addEventListener('deviceorientation', onTilt, { passive: true });
+  let tiltL = null;
+  if (motion === 'tilt' && typeof (window.DeviceOrientationEvent || {}).requestPermission !== 'function') tilt();
   if (motion === 'finger') {
     const fin = e => { const t = e.touches[0]; if (t) { touched = performance.now() + 6e4; aim(t.clientX, t.clientY); } };
     addEventListener('touchstart', fin, { passive: true }); addEventListener('touchmove', fin, { passive: true });
@@ -220,10 +227,10 @@ export async function start(canvas, opt = {}) {
     raf = 0; if (!running) return;
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60; last = now;
     if (tiltOn && now - touched > 4000) {
-      tgt[0] = W * .34 * tx / cam.zoom; tgt[1] = -H * .26 * ty / cam.zoom; damp = 10;
+      tgt[0] = W * .34 * tx / cam.zoom; tgt[1] = -Hf * .3 * ty / cam.zoom; damp = 10;
     } else if (wander && now - touched > 4000) {
       const t = now / 1000;
-      tgt[0] = W * wx * Math.sin(t * .45) / cam.zoom; tgt[1] = -H * wy * Math.sin(t * .7 + 1) / cam.zoom; damp = 10;
+      tgt[0] = W * wx * Math.sin(t * .45) / cam.zoom; tgt[1] = -Hf * wy * Math.sin(t * .7 + 1) / cam.zoom; damp = 10;
       if (motion === 'scroll') { tgt[0] *= 1 - sp; tgt[1] = tgt[1] * (1 - sp) + H * .35 * sp / cam.zoom; }
     }
     const k = 1 - Math.pow(1 - 1 / damp, dt * 60);
@@ -255,6 +262,6 @@ export async function start(canvas, opt = {}) {
     play() { if (!running) { running = true; last = 0; want(); } },
     stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; },
     set(k, v) { if (k in mat.uniforms) { mat.uniforms[k].value = v; want(); } },
-    aim, leave, renderer, draw, tilt, motion, tilting: () => tiltOn
+    aim, leave, renderer, draw, tilt, resize, motion, tilting: () => tiltOn
   };
 }

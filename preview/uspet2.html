@@ -6,7 +6,7 @@
 <title>Успеть всё</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="modulepreload" href="fig/fig-gl.js?v=2">
+<link rel="modulepreload" href="fig/fig-gl.js?v=4">
 <link rel="preload" href="fig/fig.bin" as="fetch" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Unbounded:wght@400;500;600;700&display=swap">
 <style>
@@ -527,14 +527,26 @@ main,.foot{position:relative;z-index:1}
   .glabel::first-letter{text-transform:uppercase}
 }
 
-/* телефон вертикально: первый экран целиком под фигуру (во всю высоту), подписи и цифры — сразу под ним */
+/* телефон вертикально (вариант А): цифры наверху без линии, «О проекте» внизу, фигура и название по центру
+   свободного места между ними; холст на весь экран, поэтому фигура не обрезается; автор — только в подвале */
 @media (max-width:900px) and (max-aspect-ratio:20/23){
-  .hero{height:auto;min-height:0;max-height:none;padding:calc(100svh + 12px) 20px 36px}
-  .hero .spl,.hero .hero3d{inset:0 0 auto 0;height:100svh}
-  .hero .cap,.hero .l,.hero .r{position:static;width:auto;margin:0 0 18px}
-  .hstats{position:static;margin-top:6px}
-  .hero h1{top:50svh}
+  .hero{height:100vh;height:100svh;min-height:560px;max-height:none;display:flex;flex-direction:column;padding:0 20px}
+  .hero .spl,.hero .hero3d{inset:0;height:100%}
+  .hstats{position:relative;inset:auto;order:1;margin:0;padding:calc(20px + env(safe-area-inset-top)) 0 0;border-top:0;pointer-events:none}
+  .hstats span{display:flex;flex-direction:column;gap:4px}
+  .hero .cap,.hero .l{position:relative;inset:auto;order:3;width:auto;margin:auto 0 28px;pointer-events:none}
+  .hero .r{display:none}
+  .hero h1{top:50%}
 }
+/* окно «двигайте фигуру наклоном»: только там, где браузер просит разрешение (iPhone, iPad) */
+.tiltask{position:fixed;inset:0;z-index:40;display:grid;place-items:end center;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:rgba(10,10,10,.45);opacity:0;transition:opacity .3s var(--ease)}
+.tiltask.show{opacity:1}
+.tiltask .box{width:100%;max-width:420px;padding:24px 22px 20px;border-radius:var(--r);background:#232323;border:1px solid var(--card-b);transform:translateY(16px);transition:transform .4s var(--ease)}
+.tiltask.show .box{transform:none}
+.tiltask h2{margin:0 0 8px;font:600 22px/1.15 var(--head);text-transform:uppercase;letter-spacing:.01em}
+.tiltask p{margin:0 0 20px;font:400 15px/1.5 var(--body);color:var(--dim)}
+.tiltask .row{display:flex;gap:10px}
+.tiltask .btn{flex:1}
 </style>
 
 <nav class="nav" aria-label="Разделы">
@@ -710,7 +722,7 @@ main,.foot{position:relative;z-index:1}
 <script type="module">
   // Natali's Spline figure, now drawn by our own code (fig/fig-gl.js, three.js): the same shape, glass, matcap and Follow,
   // without the Spline runtime. The figure fades as the first screen scrolls away and stops drawing once faded.
-  import {start} from './fig/fig-gl.js?v=2';
+  import {start} from './fig/fig-gl.js?v=4';
   const v=document.querySelector('.hero .spl'), hero=v&&v.parentElement;
   if(v){
     let fig=null,hh=0,fo=-1,vis=true,seen=true;
@@ -722,8 +734,38 @@ main,.foot{position:relative;z-index:1}
       if(f!==fo){fo=f;v.style.setProperty('--fo',f)}run()};
     addEventListener('scroll',fade,{passive:true});addEventListener('resize',()=>{hh=0;fade()});
     new IntersectionObserver(es=>{seen=es[0].isIntersecting;run()}).observe(v);
-    start(v).then(f=>{fig=f;hero.classList.add('spline');vis=true;fade();setTimeout(()=>v.classList.add('on'),900)})
+    // телефон вертикально: свободное место между цифрами и «О проекте», фигура встаёт по его центру
+    const st=hero.querySelector('.hstats'), ab=hero.querySelector('.cap.l');
+    const room=()=>{const h=hero.getBoundingClientRect(),a=st.getBoundingClientRect(),b=ab.getBoundingClientRect();
+      const top=a.bottom-h.top, bot=b.top-h.top;return {dy:(top+bot)/2-h.height/2,h:bot-top}};
+    start(v,{motion:'tilt',scale:.8,room}).then(f=>{fig=f;hero.classList.add('spline');vis=true;fade();setTimeout(()=>v.classList.add('on'),900);
+      if(document.fonts)document.fonts.ready.then(()=>f.resize());
+      tiltAsk(f)})
       .catch(()=>hero.classList.add('nospl'));
+  }
+  // iPhone и iPad дают наклон только после разрешения, и только из касания: просим окном в стиле сайта.
+  // Android и компьютеры окна не видят: на Android наклон работает сразу, на компьютере фигура идёт за мышью
+  function tiltAsk(f){
+    const D=window.DeviceOrientationEvent;
+    if(f.motion!=='tilt'||!D||typeof D.requestPermission!=='function')return;
+    const K='uspet-tilt';
+    const ask=()=>f.tilt().then(ok=>{try{localStorage.setItem(K,ok?'yes':'no')}catch(e){}return ok});
+    let was='';try{was=localStorage.getItem(K)||''}catch(e){}
+    if(was==='yes'){
+      // уже разрешали: Safari ответит без окна, но всё равно только из касания — берём первое касание экрана
+      const once=()=>ask().then(ok=>{if(ok){removeEventListener('touchend',once);removeEventListener('click',once)}});
+      addEventListener('touchend',once,{passive:true});addEventListener('click',once);return;
+    }
+    if(was==='no'||sessionStorage.getItem(K))return;
+    setTimeout(()=>{
+      if(scrollY>innerHeight*.5)return;
+      const w=document.createElement('div');w.className='tiltask';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-labelledby','tilt-h');
+      w.innerHTML='<div class="box"><h2 id="tilt-h">Наклоните телефон</h2><p>Фигура на первом экране двигается вслед за наклоном. Для этого Safari один раз спросит доступ к датчику движения.</p><div class="row"><button class="btn" type="button" data-no>Не сейчас</button><button class="btn main" type="button" data-yes>Разрешить</button></div></div>';
+      document.body.appendChild(w);requestAnimationFrame(()=>w.classList.add('show'));
+      const close=()=>{w.classList.remove('show');setTimeout(()=>w.remove(),300)};
+      w.querySelector('[data-yes]').onclick=()=>{ask();close()};
+      w.querySelector('[data-no]').onclick=()=>{try{sessionStorage.setItem(K,'later')}catch(e){}close()};
+    },1200);
   }
 </script>
 <script>

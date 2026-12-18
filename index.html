@@ -265,8 +265,8 @@ const siteHtml=x=>embed?`<div class="site-frame"><div class="site-win"><iframe s
   :`<a class="site-link" href="${x.url}" target="_blank" rel="noopener"><b>${x.url.replace(/^https:\/\//,"")}</b><span>открыть сайт ↗</span><small>${x.note}</small></a>`;
 // книга листается загибом уголка: тянуть мышкой/пальцем или кликнуть по половине разворота
 // журнал (первая работа) — 3D-флипбук с тенями и звуком перелистывания, плеер в flip/
-const FLIP={magazine:"mag"};
-const flipHtml=f=>`<iframe class="flip-case" src="flip/?b=${f}" title="Журнал GUTTER: листайте страницы" allow="fullscreen; autoplay"></iframe>`;
+const FLIP={magazine:"mag",zine:"zine",newspaper:"news",booklet:"booklet"};
+const flipHtml=f=>`<iframe class="flip-case" src="flip/?b=${f}" title="Издание: листайте страницы" allow="fullscreen; autoplay"></iframe>`;
 const bookHtml=b=>`<div class="book closed-front" id="book" role="button" tabindex="0" aria-label="${b.label}: клик справа — вперёд, слева — назад, страницу можно тянуть за уголок"><canvas></canvas></div>`;
 function bindBook(b){const book=document.getElementById("book"),cv=book.querySelector("canvas"),ctx=cv.getContext("2d");
   const P=b.p.map(([src,alt])=>{if(typeof src!=="string")return src;const i=new Image();i.src=src;i.alt=alt;i.onload=()=>draw();return i});
@@ -376,7 +376,7 @@ function route(){const h=location.hash,m=h.match(/^#\/work\/(\d+)$/),w=m&&WORKS[
     const fl=FLIP[key],b=fl?null:BOOKS[key];
     const site=SITES[w[1]];
     document.getElementById("cStage").innerHTML=fl?flipHtml(fl):b?bookHtml(b):key==="booklet"?foldHtml():site?siteHtml(site):'<div class="ph" style="width:100%;height:100%">фото или видео работы</div>';
-    if(b)bindBook(b);if(key==="booklet")bindFold();
+    if(b)bindBook(b);if(key==="booklet"&&!fl)bindFold();
     if(site&&embed){
       // сайт рендерится в ширину настольного экрана и уменьшается целиком, чтобы пропорции были как у настоящего; на телефоне — его мобильная версия
       const fr=document.querySelector(".site-frame"),win=fr.querySelector(".site-win"),f=win.firstChild;
@@ -385,7 +385,7 @@ function route(){const h=location.hash,m=h.match(/^#\/work\/(\d+)$/),w=m&&WORKS[
       new ResizeObserver(()=>{const W=fr.classList.contains("mob")?390:win.clientWidth<600?win.clientWidth:1470,k=win.clientWidth/W;
         f.style.width=W+"px";f.style.height=win.clientHeight/k+"px";f.style.transform=`scale(${k})`}).observe(win);
     }
-    document.getElementById("cZoom").hidden=!b&&key!=="booklet";
+    document.getElementById("cZoom").hidden=!!fl||(!b&&key!=="booklet");
     // название стоит одно по центру, потом уезжает в угол
     timer=setTimeout(()=>c.classList.add("settled"),900)}
   scrollTo(0,0)}

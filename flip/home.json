@@ -12,12 +12,12 @@
  ],
  "cover": "home/cover.webp",
  "surface": {
-  "material": "laminate",
+  "material": "flat",
   "finish": "ink"
  },
  "backCover": "home/back.webp",
  "backSurface": {
-  "material": "laminate",
+  "material": "flat",
   "finish": "ink"
  },
  "settings": {

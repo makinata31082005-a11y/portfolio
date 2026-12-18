@@ -140,9 +140,11 @@ export async function start(canvas, opt = {}) {
   // size: the same rules the page used for her Spline scene
   // opt.room() → {dy, h}: on a phone the figure and title sit in the free space between the numbers and the caption,
   // dy px below the canvas centre and h px tall; the canvas itself covers the whole first screen, so nothing is cut off
-  let W = 0, H = 0, Hf = 0, offY = 0, upright = false, dirtyBack = true;
+  let W = 0, H = 0, Hf = 0, offY = 0, upright = false, dirtyBack = true, cL = 0, cT = 0;
   function resize() {
     W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return;
+    // where the canvas sits on the page, kept so scrolling never has to measure it
+    const cr = canvas.getBoundingClientRect(); cL = cr.left + scrollX; cT = cr.top + scrollY;
     upright = innerWidth <= 900 && innerHeight > innerWidth * 1.15;
     const rm = upright && opt.room ? opt.room() : null;
     Hf = rm && rm.h > 0 ? rm.h : H; offY = rm ? rm.dy : 0;
@@ -165,20 +167,25 @@ export async function start(canvas, opt = {}) {
   }
 
   // Follow: target = cursor on the screen plane; 1/10 of the way per 60 Hz frame, back home at 1/9.9 when the cursor leaves
-  const tgt = [0, 0]; let damp = 10, home = true, last = 0, raf = 0, running = true;
+  const tgt = [0, 0]; let damp = 10, home = true, last = 0, raf = 0, running = true, cur = null;
+  // the cursor counts only while it is over the first screen: once the page scrolls the hero away under a cursor
+  // that stands still, the figure goes home instead of chasing a point below the hero (where it was cut off)
   function aim(cx, cy) {
-    const r = canvas.getBoundingClientRect();
-    tgt[0] = (cx - r.left - r.width / 2) / cam.zoom; tgt[1] = -(cy - r.top - r.height / 2 - offY) / cam.zoom;
+    const x = cx - (cL - scrollX), y = cy - (cT - scrollY);
+    if (x < 0 || y < 0 || x > W || y > H) { if (!home) leave(); return; }
+    tgt[0] = (x - W / 2) / cam.zoom; tgt[1] = -(y - H / 2 - offY) / cam.zoom;
     damp = 10; home = false; want();
   }
   function leave() { tgt[0] = tgt[1] = 0; damp = 80 / 9 + 1; home = true; want(); }
   // opt.touch: behave as on a phone (the variants page shows phones in frames on a computer)
   const coarse = !!opt.touch || matchMedia('(hover: none), (pointer: coarse)').matches;
-  addEventListener('pointermove', e => { if (!opt.touch && (e.pointerType === 'mouse' || !coarse)) aim(e.clientX, e.clientY); }, { passive: true });
+  addEventListener('pointermove', e => { if (!opt.touch && (e.pointerType === 'mouse' || !coarse)) { cur = [e.clientX, e.clientY]; aim(e.clientX, e.clientY); } }, { passive: true });
+  // scrolling with the wheel moves the page under a resting cursor and sends no pointermove: aim again from where it stands
+  addEventListener('scroll', () => { if (cur && !coarse) aim(cur[0], cur[1]); }, { passive: true });
   // her scene returns the figure when the cursor leaves the canvas (not when it passes over the captions on top of it)
   canvas.addEventListener('pointerleave', e => { const r = canvas.getBoundingClientRect();
     if (e.clientX <= r.left || e.clientX >= r.right || e.clientY <= r.top || e.clientY >= r.bottom) leave(); });
-  document.documentElement.addEventListener('pointerleave', leave);
+  document.documentElement.addEventListener('pointerleave', () => { cur = null; leave(); });
   let touched = -1e9;
   addEventListener('pointerdown', e => { if (coarse && motion !== 'tilt') { touched = performance.now(); aim(e.clientX, e.clientY); } }, { passive: true });
   // no cursor on a phone: a slow invisible one circles the screen (as before), a touch takes over for 4 s.
@@ -237,6 +244,11 @@ export async function start(canvas, opt = {}) {
       // phone page: the figure stays inside the free space between the numbers and the caption, never under them;
       // at the sides it may leave the screen by a third of its width at most
       const half = figH * big.scale.x / 2, mx = Math.max(0, W / 2 / cam.zoom - half * .67), my = Math.max(0, (Hf / 2 - 16) / cam.zoom - half);
+      tgt[0] = Math.max(-mx, Math.min(mx, tgt[0])); tgt[1] = Math.max(-my, Math.min(my, tgt[1]));
+    } else if (!opt.zoom) {
+      // computer: the figure follows the cursor but stays whole inside the first screen (the hero clips anything past
+      // its bottom edge, which looked like the figure sliding under the next block); sideways it may leave by a third
+      const half = figH * big.scale.x / 2, mx = Math.max(0, W / 2 / cam.zoom - half * .67), my = Math.max(0, (H / 2 - 12) / cam.zoom - half);
       tgt[0] = Math.max(-mx, Math.min(mx, tgt[0])); tgt[1] = Math.max(-my, Math.min(my, tgt[1]));
     }
     const k = 1 - Math.pow(1 - 1 / damp, dt * 60);

@@ -6,7 +6,7 @@
 <title>Успеть всё</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="modulepreload" href="fig/fig-gl.js?v=5">
+<link rel="modulepreload" href="fig/fig-gl.js?v=6">
 <link rel="preload" href="fig/fig.bin" as="fetch" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Unbounded:wght@400;500;600;700&display=swap">
 <style>
@@ -170,6 +170,12 @@ p{margin:0 0 1em}
 [data-iv="idx"] .qi.open .ans{opacity:1;visibility:visible;transform:none;transition:opacity .45s var(--ease) .08s,transform .6s var(--ease) .08s}
 [data-iv="idx"] .qi .ans>div{opacity:1;overflow:visible}
 [data-iv="idx"] .qi .ans .card{margin:0;max-width:none;max-height:max(300px,calc(100svh - 2*var(--pad) - 330px));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:26px 30px;border-radius:var(--r);font-size:16px;line-height:1.6}
+/* компьютер: плашка ответа ровно по линии плашек вопросов, верх к верху и низ к низу; длинный ответ листается внутри */
+@media (min-width:901px){
+  [data-iv="idx"] .qi .ans{grid-row:1/7;position:relative}
+  [data-iv="idx"] .qi .ans>div{position:absolute;inset:0}
+  [data-iv="idx"] .qi .ans .card{height:100%;max-height:none;box-sizing:border-box}
+}
 /* 1 · side by side: both people at once, no switching */
 [data-iv="duo"] .ivw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start}
 [data-iv="duo"] .person{grid-template-columns:minmax(0,1fr);gap:22px}
@@ -755,11 +761,11 @@ main,.foot{position:relative;z-index:1}
 </nav>
 <a class="up" href="#top" aria-label="Наверх"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 17V3M5 8l5-5 5 5"/></svg></a>
 
-<script src="wave.js?v=62"></script>
+<script src="wave.js?v=63"></script>
 <script type="module">
   // Natali's Spline figure, now drawn by our own code (fig/fig-gl.js, three.js): the same shape, glass, matcap and Follow,
   // without the Spline runtime. The figure fades as the first screen scrolls away and stops drawing once faded.
-  import {start} from './fig/fig-gl.js?v=5';
+  import {start} from './fig/fig-gl.js?v=6';
   const v=document.querySelector('.hero .spl'), hero=v&&v.parentElement;
   if(v){
     let fig=null,hh=0,fo=-1,vis=true,seen=true;

@@ -1,0 +1,40 @@
+{
+ "version": 3,
+ "title": "Portfolio",
+ "binding": "magazine",
+ "pages": [
+  "home/p1.webp",
+  "home/p2.webp",
+  "home/p3.webp",
+  "home/p4.webp",
+  "home/p5.webp",
+  "home/p6.webp"
+ ],
+ "cover": "home/cover.webp",
+ "surface": {
+  "material": "laminate",
+  "finish": "ink"
+ },
+ "backCover": "home/back.webp",
+ "backSurface": {
+  "material": "laminate",
+  "finish": "ink"
+ },
+ "settings": {
+  "background": "transparent",
+  "shadowDepth": 45,
+  "shadowBlur": 65,
+  "pageGloss": 18,
+  "pageLight": false,
+  "pageFormat": "auto",
+  "soundVolume": 65,
+  "paperSound": "magazine",
+  "staging": "gallery"
+ },
+ "audio": {
+  "soft": "sound/soft.mp3",
+  "classic": "sound/classic.mp3",
+  "magazine": "sound/magazine.mp3",
+  "card": "sound/card.mp3"
+ }
+}

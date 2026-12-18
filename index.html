@@ -36,8 +36,14 @@ a{color:inherit;text-decoration:none}
 #home .note{position:absolute;margin:0;font:500 13px/1.4 "Inter",sans-serif;text-transform:uppercase;letter-spacing:.02em}
 #home .note span{display:block;margin-top:1.4em}
 #home .n2 span:last-child,#home .n3 span{opacity:.5}
-#home .n1{left:6%;top:6%}#home .n2{left:38%;top:70%}#home .n3{left:63%;bottom:4%}
+#home .n1{left:var(--m);top:2%}#home .n2{left:var(--m);bottom:4%}#home .n3{right:var(--m);bottom:4%;text-align:right}
 @media (max-width:700px){#home .note{position:static;justify-self:start;margin-top:2dvh}#home .n1{order:-1;margin:0 0 2dvh}#home.on{place-content:center stretch}}
+/* главная = журнал-флипбук (flip/?b=home): обложка с кружевным словом portfolio, внутри письмо, содержание, интервью, цитата, буквица; задняя обложка ведёт в Contact */
+#home.on{display:block;padding:0}
+#home .flip{position:absolute;inset:0 var(--m) 2dvh;width:calc(100% - 2*var(--m));height:calc(100% - 2dvh);border:0;background:transparent}
+#home h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:700px){#home.on{display:flex;flex-direction:column;padding:0 var(--m) var(--m)}#home .flip{position:static;inset:auto;width:100%;height:auto;flex:1 1 60dvh;min-height:0}
+  #home .n2,#home .n3{display:none}}
 
 /* страницы: главная и Artworks */
 .page{display:none}.page.on{display:flex}
@@ -113,6 +119,7 @@ a{color:inherit;text-decoration:none}
 .lb-pages.big img{width:1240px;cursor:zoom-out}
 @media (max-width:760px){.lb-pages{flex-wrap:wrap;width:auto}.lb-pages img{width:100%}.lb-pages.big{flex-wrap:nowrap;flex-direction:column;width:max-content}.lb-pages.big img{width:1240px}
   .lb .book-hint,.c-media .book-hint{display:none}}
+.c-media .flip-case{width:100%;height:100%;border:0;background:transparent}
 .book-hint{font-size:11px;text-transform:uppercase;letter-spacing:.03em;opacity:.5}
 .book:focus{outline:none}
 /* холст шире книги на 10% с каждой стороны, чтобы размытая тень не обрезалась краем в жёсткую линию */
@@ -166,6 +173,7 @@ body:has(#contact.on){--paper:#fff;--ink:#111}
 
 <main class="page" id="home" aria-label="Главная">
   <h1>portfolio</h1>
+  <iframe class="flip" src="flip/?b=home" title="Портфолио в виде журнала: листайте страницы" allow="fullscreen; autoplay"></iframe>
   <p class="note n1">Designing it,<br>seeing it,<br>making it real.</p>
   <p class="note n2">Portfolio<br>graphic &amp;<br>editorial designer<span>Natalia Makienko</span><span>2026</span></p>
   <p class="note n3">Magazines<br>zines<br>websites<span>Saint Petersburg</span></p>
@@ -256,6 +264,9 @@ const embed=location.hostname.endsWith("github.io");
 const siteHtml=x=>embed?`<div class="site-frame"><div class="site-win"><iframe src="${x.copy}" title="${x.title}" loading="lazy"></iframe></div><div class="site-bar"><a href="${x.url}" target="_blank" rel="noopener">открыть сайт в новой вкладке ↗</a>${x.mobile?'<div class="view-sw" role="group" aria-label="Версия сайта"><button type="button" data-v="desk" aria-pressed="true">компьютер</button><button type="button" data-v="mob" aria-pressed="false">телефон</button></div>':""}</div></div>`
   :`<a class="site-link" href="${x.url}" target="_blank" rel="noopener"><b>${x.url.replace(/^https:\/\//,"")}</b><span>открыть сайт ↗</span><small>${x.note}</small></a>`;
 // книга листается загибом уголка: тянуть мышкой/пальцем или кликнуть по половине разворота
+// журнал (первая работа) — 3D-флипбук с тенями и звуком перелистывания, плеер в flip/
+const FLIP={magazine:"mag"};
+const flipHtml=f=>`<iframe class="flip-case" src="flip/?b=${f}" title="Журнал GUTTER: листайте страницы" allow="fullscreen; autoplay"></iframe>`;
 const bookHtml=b=>`<div class="book closed-front" id="book" role="button" tabindex="0" aria-label="${b.label}: клик справа — вперёд, слева — назад, страницу можно тянуть за уголок"><canvas></canvas></div>`;
 function bindBook(b){const book=document.getElementById("book"),cv=book.querySelector("canvas"),ctx=cv.getContext("2d");
   const P=b.p.map(([src,alt])=>{if(typeof src!=="string")return src;const i=new Image();i.src=src;i.alt=alt;i.onload=()=>draw();return i});
@@ -362,9 +373,9 @@ function route(){const h=location.hash,m=h.match(/^#\/work\/(\d+)$/),w=m&&WORKS[
   if(w){document.getElementById("cTitle").textContent=w[0];document.getElementById("cKind").textContent=w[1];
     const key=w[1].split(" ")[0];cInfo.innerHTML=INFO[key]||INFO0;cInfo.scrollTop=0;
     const roles=document.getElementById("cRoles");if(roles)roles.innerHTML=w[1].split(" ").map(x=>`<span>${x}</span>`).join("");
-    const b=BOOKS[key];
+    const fl=FLIP[key],b=fl?null:BOOKS[key];
     const site=SITES[w[1]];
-    document.getElementById("cStage").innerHTML=b?bookHtml(b):key==="booklet"?foldHtml():site?siteHtml(site):'<div class="ph" style="width:100%;height:100%">фото или видео работы</div>';
+    document.getElementById("cStage").innerHTML=fl?flipHtml(fl):b?bookHtml(b):key==="booklet"?foldHtml():site?siteHtml(site):'<div class="ph" style="width:100%;height:100%">фото или видео работы</div>';
     if(b)bindBook(b);if(key==="booklet")bindFold();
     if(site&&embed){
       // сайт рендерится в ширину настольного экрана и уменьшается целиком, чтобы пропорции были как у настоящего; на телефоне — его мобильная версия

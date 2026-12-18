@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<!-- Исходник полос журнала на главной. Каждая .pg — одна полоса A4 (827×1169 px, рендер ×1.5 = 1241×1754).
+     Картинки для флипбука: python3 flip/home/src/render.py -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#888;font-family:"Inter",Helvetica,sans-serif;color:#111}
+.pg{position:relative;width:827px;height:1169px;overflow:hidden;background:#F4F1EC;margin:0 0 40px}
+.mono{font:400 15px/1.55 "IBM Plex Mono",monospace;letter-spacing:0}
+.cap{font:500 12px/1.3 "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.04em}
+.lace{color:transparent;background:url(lace.webp) center/360px auto repeat;-webkit-background-clip:text;background-clip:text}
+.run{position:absolute;left:56px;right:56px;top:44px;display:flex;justify-content:space-between}
+.folio{position:absolute;bottom:40px;font:500 12px/1 "IBM Plex Mono",monospace}
+.l .folio{left:56px}.r .folio{right:56px}
+hr{border:0;border-top:1px solid #111}
+
+/* обложка */
+#cover .mast{position:absolute;left:36px;right:0;top:34px;font:900 208px/.8 "Inter",sans-serif;letter-spacing:-.07em;white-space:nowrap}
+#cover .line{position:absolute;left:44px;right:44px;top:236px;display:flex;justify-content:space-between;border-top:1.5px solid #111;padding-top:10px}
+#cover .ph{position:absolute;right:44px;bottom:118px;width:388px;height:470px;object-fit:cover;object-position:50% 12%;filter:grayscale(1)}
+#cover .lines{position:absolute;left:44px;top:360px;width:300px}
+#cover .lines b{display:block;font:500 40px/1.02 "Inter",sans-serif;letter-spacing:-.035em;margin-bottom:22px}
+#cover .lines p{margin-bottom:26px}
+#cover .foot{position:absolute;left:44px;right:44px;bottom:44px;display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid #111;padding-top:10px}
+
+/* выходные данные */
+#imprint dl{position:absolute;left:56px;bottom:110px;width:420px;display:grid;grid-template-columns:130px 1fr;row-gap:8px}
+#imprint dt{opacity:.55}
+#imprint h2{position:absolute;left:56px;bottom:420px;font:500 15px/1.4 "IBM Plex Mono",monospace}
+
+/* письмо */
+#letter figure{position:absolute;left:120px;top:190px;width:168px}
+#letter figure img{display:block;width:168px;height:204px;object-fit:cover;object-position:50% 15%;filter:grayscale(1)}
+#letter figcaption{margin-top:8px}
+#letter .txt{position:absolute;left:120px;top:470px;right:110px;font:400 22px/34px "IBM Plex Mono",monospace;letter-spacing:-.01em}
+#letter .txt p{margin-bottom:34px}
+#letter .sig{position:absolute;left:120px;top:880px}
+
+/* содержание */
+#toc h2{position:absolute;left:56px;top:120px;font:500 76px/1 "Inter",sans-serif;letter-spacing:-.045em}
+#toc ol{position:absolute;left:56px;right:56px;top:290px;list-style:none}
+#toc li{display:grid;grid-template-columns:64px 1fr auto;align-items:baseline;border-top:1px solid #111;padding:20px 0 24px}
+#toc li:last-child{border-bottom:1px solid #111}
+#toc li b{font:500 34px/1.1 "Inter",sans-serif;letter-spacing:-.03em}
+#toc .note{position:absolute;left:56px;bottom:96px;width:330px}
+
+/* интервью */
+#iv .kick{position:absolute;left:56px;top:120px}
+#iv h2{position:absolute;left:56px;right:56px;top:160px;font:500 68px/1.02 "Inter",sans-serif;letter-spacing:-.045em}
+#iv .lede{position:absolute;left:56px;right:170px;top:410px;font:400 22px/1.45 "Inter",sans-serif}
+#iv .cols{position:absolute;left:56px;right:56px;top:590px;columns:2;column-gap:36px;font:400 17px/1.5 "Inter",sans-serif}
+#iv .cols b{display:block;font-weight:500;margin-top:22px;break-after:avoid}
+#iv .cols b:first-child{margin-top:0}
+#iv .cols p{break-inside:avoid}
+
+/* цитата */
+#quote{background:#151413;color:#F4F1EC}
+#quote q{position:absolute;left:56px;right:70px;top:300px;font:500 64px/1.02 "Inter",sans-serif;letter-spacing:-.045em;quotes:"«" "»"}
+#quote .who{position:absolute;left:56px;top:760px}
+#quote .folio{color:#F4F1EC}
+
+/* буквица */
+#drop .n{position:absolute;left:30px;top:80px;font:900 500px/.8 "Inter",sans-serif;letter-spacing:-.06em}
+#drop .side{position:absolute;left:520px;right:56px;top:120px}
+#drop .side h3{font:500 30px/1.05 "Inter",sans-serif;letter-spacing:-.03em;margin-bottom:12px}
+#drop .blocks{position:absolute;left:56px;right:56px;top:600px;display:grid;grid-template-columns:1fr 1fr;gap:28px 40px;font:400 15px/1.5 "Inter",sans-serif}
+#drop .blocks b{display:block;font-weight:500;margin-bottom:4px}
+
+/* задняя обложка: кружево конверта со страницы Contact */
+#back{background:#0d0c0c url(lace.webp) center/520px auto repeat;color:#F4F1EC}
+#back .box{position:absolute;left:44px;right:44px;bottom:44px;background:#F4F1EC;color:#111;padding:22px 24px;display:flex;justify-content:space-between;align-items:flex-end}
+#back .box b{display:block;font:500 46px/1 "Inter",sans-serif;letter-spacing:-.04em;margin-bottom:10px}
+
+/* задняя обложка журнала GUTTER (кейс Magazine) */
+#magback{background:#2A2827;color:#F4F1EC}
+#magback .t{position:absolute;left:56px;bottom:72px;font:500 20px/1 "Inter",sans-serif;text-transform:uppercase;letter-spacing:.02em}
+</style>
+<body>
+
+<section class="pg" id="cover">
+  <div class="mast lace">portfolio</div>
+  <div class="line cap"><span>Issue 01 · Winter 2026</span><span>Saint Petersburg</span></div>
+  <div class="lines">
+    <b>Designing it, seeing it, making it real.</b>
+    <p class="mono">Журналы, газеты, зины, буклеты и лонгриды</p>
+    <p class="mono">Семь работ внутри</p>
+  </div>
+  <img class="ph" src="natalia.jpg" alt="">
+  <div class="foot cap"><span>Natalia Makienko</span><span>graphic &amp; editorial designer</span></div>
+</section>
+
+<section class="pg l" id="imprint">
+  <div class="run cap"><span>Natalia Makienko</span><span>Portfolio</span></div>
+  <h2>Наталья Макиенко.<br>Портфолио</h2>
+  <dl class="mono">
+    <dt>дизайн, вёрстка</dt><dd>Наталья Макиенко</dd>
+    <dt>форматы</dt><dd>журнал, газета, зин, буклет, сайт</dd>
+    <dt>шрифты</dt><dd>Inter, IBM Plex Mono</dd>
+    <dt>город</dt><dd>Санкт-Петербург</dd>
+    <dt>год</dt><dd>2026</dd>
+    <dt>тираж</dt><dd>1 экземпляр, онлайн</dd>
+  </dl>
+  <span class="folio">ii</span>
+</section>
+
+<section class="pg r" id="letter">
+  <div class="run cap"><span>Письмо</span><span>Issue 01</span></div>
+  <figure><img src="natalia.jpg" alt=""><figcaption class="cap">fig. 1</figcaption></figure>
+  <div class="txt">
+    <p>Здравствуйте. Меня зовут Наталья, я верстаю журналы, газеты, зины и сайты в Петербурге.</p>
+    <p>Работы на следующих страницах. Листайте медленно.</p>
+  </div>
+  <div class="sig cap">Наталья Макиенко</div>
+  <span class="folio">1</span>
+</section>
+
+<section class="pg l" id="toc">
+  <div class="run cap"><span>Natalia Makienko</span><span>Portfolio</span></div>
+  <h2>Содержание</h2>
+  <ol>
+    <li><span class="cap">01</span><b>Magazine</b><span class="cap">журнал</span></li>
+    <li><span class="cap">02</span><b>Petersburg Diary Award</b><span class="cap">сайт</span></li>
+    <li><span class="cap">03</span><b>University Project</b><span class="cap">лонгрид</span></li>
+    <li><span class="cap">04</span><b>Black Sea Longread</b><span class="cap">лонгрид</span></li>
+    <li><span class="cap">05</span><b>Zine</b><span class="cap">зин</span></li>
+    <li><span class="cap">06</span><b>Booklets</b><span class="cap">буклет</span></li>
+    <li><span class="cap">07</span><b>Newspaper</b><span class="cap">газета</span></li>
+  </ol>
+  <p class="note mono">Сами работы открываются в разделе Artworks. Каждую можно полистать.</p>
+  <span class="folio">2</span>
+</section>
+
+<section class="pg r" id="iv">
+  <div class="run cap"><span>Интервью</span><span>Issue 01</span></div>
+  <div class="kick cap">Наталья Макиенко</div>
+  <h2>«Хочу, чтобы текст дочитывали до конца»</h2>
+  <p class="lede">Графический и редакционный дизайнер из Санкт-Петербурга. Верстает журналы, газеты, зины, буклеты и лонгриды.</p>
+  <div class="cols">
+    <p><b>Чем вы занимаетесь?</b>Редакционным дизайном. Собираю журналы и газеты, делаю зины и буклеты, верстаю лонгриды для экрана.</p>
+    <p><b>Что для вас главное в вёрстке?</b>Ритм и воздух. Читателю должно быть легко, а странице интересно. Я люблю крупный шрифт, узкие колонки и чёрно-белую фотографию.</p>
+    <p><b>С кем вы работаете?</b>С редакциями, авторами, брендами и теми, кому нужно издание: от одного разворота до целого номера.</p>
+    <p><b>Где вас найти?</b>В Санкт-Петербурге и онлайн. Открыта для новых проектов.</p>
+  </div>
+  <span class="folio">3</span>
+</section>
+
+<section class="pg l" id="quote">
+  <div class="run cap"><span>Natalia Makienko</span><span>Portfolio</span></div>
+  <q>Мне важно, чтобы страницу хотелось потрогать, а текст дочитать до конца</q>
+  <div class="who cap">Наталья Макиенко</div>
+  <span class="folio">4</span>
+</section>
+
+<section class="pg r" id="drop">
+  <div class="run cap"><span>О себе</span><span>Issue 01</span></div>
+  <div class="n lace">N</div>
+  <div class="side"><h3>Natalia Makienko</h3><p class="cap">graphic &amp; editorial designer<br>Saint Petersburg</p></div>
+  <div class="blocks">
+    <p><b>Что я делаю</b>Журналы и газеты, зины и буклеты, лонгриды и сайты. Беру текст и собираю из него издание: сетку, шрифт, ритм полос, обложку.</p>
+    <p><b>Как я работаю</b>Начинаю с чтения. Потом ищу форму, которая подходит именно этому тексту, и довожу её до печати или до экрана.</p>
+    <p><b>Где посмотреть</b>Семь проектов собраны в разделе Artworks. Каждый можно полистать.</p>
+    <p><b>Как связаться</b>Через страницу Contact. Открыта для новых проектов.</p>
+  </div>
+  <span class="folio">5</span>
+</section>
+
+<section class="pg" id="back">
+  <div class="box"><div><b>Contact</b><span class="cap">open for projects</span></div><span class="cap">Natalia Makienko<br>2026</span></div>
+</section>
+
+<section class="pg" id="magback"><span class="t">gutter · май 2025</span></section>
+
+</body>
+</html>

@@ -29,6 +29,9 @@ dialog img{display:block;max-width:100%;max-height:calc(100vh - 70px);margin:12p
 @media (max-width:520px){footer{gap:6px}#position{min-width:0}#fullscreen,footer .sp{display:none}}
 /* header из оригинала не нужен: название работы уже стоит на странице сайта */
 header{display:none}
+/* во весь экран: всегда светлая бумага сайта, как у буклета (без этого фон чёрный и кнопки не видны) */
+:root:fullscreen{--ink:#111;background:#F7F6F4}
+:root:fullscreen button:hover:not(:disabled){color:#F7F6F4}
 </style>
 <body>
 <div id="stage" aria-label="Журнал: тяните страницу за край или нажимайте стрелки"></div>
@@ -48,6 +51,6 @@ __LEAFJ.then(j=>[j.cover,...j.pages,j.backCover].forEach(u=>u&&(new Image().src=
 // тема как у сайта: родитель передаёт ?theme=dark|light, иначе системная
 const th=new URLSearchParams(location.search).get("theme");if(th==="dark"||th==="light")document.documentElement.classList.add(th);
 </script>
-<script src="leaf.js?v=4"></script>
+<script src="leaf.js?v=5"></script>
 </body>
 </html>

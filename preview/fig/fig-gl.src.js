@@ -180,7 +180,7 @@ export async function start(canvas, opt = {}) {
     if (e.clientX <= r.left || e.clientX >= r.right || e.clientY <= r.top || e.clientY >= r.bottom) leave(); });
   document.documentElement.addEventListener('pointerleave', leave);
   let touched = -1e9;
-  addEventListener('pointerdown', e => { if (coarse) { touched = performance.now(); aim(e.clientX, e.clientY); } }, { passive: true });
+  addEventListener('pointerdown', e => { if (coarse && motion !== 'tilt') { touched = performance.now(); aim(e.clientX, e.clientY); } }, { passive: true });
   // no cursor on a phone: a slow invisible one circles the screen (as before), a touch takes over for 4 s.
   // opt.motion picks another way for phones (variants page): 'tilt' follows how the phone is tilted (gyroscope),
   // 'finger' follows the finger while it is on the screen, also during scrolling, 'scroll' turns and lifts the figure
@@ -232,6 +232,12 @@ export async function start(canvas, opt = {}) {
       const t = now / 1000;
       tgt[0] = W * wx * Math.sin(t * .45) / cam.zoom; tgt[1] = -Hf * wy * Math.sin(t * .7 + 1) / cam.zoom; damp = 10;
       if (motion === 'scroll') { tgt[0] *= 1 - sp; tgt[1] = tgt[1] * (1 - sp) + H * .35 * sp / cam.zoom; }
+    }
+    if (opt.room && upright) {
+      // phone page: the figure stays inside the free space between the numbers and the caption, never under them;
+      // at the sides it may leave the screen by a third of its width at most
+      const half = figH * big.scale.x / 2, mx = Math.max(0, W / 2 / cam.zoom - half * .67), my = Math.max(0, (Hf / 2 - 16) / cam.zoom - half);
+      tgt[0] = Math.max(-mx, Math.min(mx, tgt[0])); tgt[1] = Math.max(-my, Math.min(my, tgt[1]));
     }
     const k = 1 - Math.pow(1 - 1 / damp, dt * 60);
     const p = follow.position;

@@ -6,7 +6,7 @@
 <title>Успеть всё</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="modulepreload" href="fig/fig-gl.js?v=4">
+<link rel="modulepreload" href="fig/fig-gl.js?v=5">
 <link rel="preload" href="fig/fig.bin" as="fetch" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Unbounded:wght@400;500;600;700&display=swap">
 <style>
@@ -722,7 +722,7 @@ main,.foot{position:relative;z-index:1}
 <script type="module">
   // Natali's Spline figure, now drawn by our own code (fig/fig-gl.js, three.js): the same shape, glass, matcap and Follow,
   // without the Spline runtime. The figure fades as the first screen scrolls away and stops drawing once faded.
-  import {start} from './fig/fig-gl.js?v=4';
+  import {start} from './fig/fig-gl.js?v=5';
   const v=document.querySelector('.hero .spl'), hero=v&&v.parentElement;
   if(v){
     let fig=null,hh=0,fo=-1,vis=true,seen=true;

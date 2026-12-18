@@ -13,8 +13,9 @@
 :root.dark{--ink:#F1EFEC}:root.light{--ink:#111}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;color:var(--ink);font:500 11px/1 "Inter",Helvetica,sans-serif;text-transform:uppercase;letter-spacing:.03em}
-:fullscreen body,:root:fullscreen{background:#F7F6F4}
-:root.dark:fullscreen{background:#1B1A19}
+/* во весь экран: всегда светлая бумага, как у остальных работ */
+:root:fullscreen{--ink:#111;background:#F7F6F4}
+:root:fullscreen button:hover:not(:disabled){color:#F7F6F4}
 #stage{position:absolute;inset:0 0 44px;display:grid;place-items:center;container-type:size;touch-action:pan-y}
 button{font:inherit;text-transform:inherit;letter-spacing:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:999px;padding:6px 11px;cursor:pointer;transition:background .2s,color .2s}
 @media (hover:hover){button:hover:not(:disabled){background:var(--ink);color:#F7F6F4}:root.dark button:hover:not(:disabled){color:#1B1A19}}

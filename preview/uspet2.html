@@ -547,6 +547,37 @@ main,.foot{position:relative;z-index:1}
 .tiltask p{margin:0 0 20px;font:400 15px/1.5 var(--body);color:var(--dim)}
 .tiltask .row{display:flex;gap:10px}
 .tiltask .btn{flex:1}
+/* телефон: оглавление по кнопке в правом верхнем углу. Кнопка и окно — стекло, как карточки, с той же живой подсветкой
+   края (.glo); полоса меню сверху на телефоне больше не показывается */
+.mnav-b,.mnav-p{display:none}
+@media (max-width:900px){
+  .nav{display:none!important}
+  .mnav-b{display:grid;place-items:center;position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:31;width:52px;height:52px;padding:0;border-radius:50%;
+    border:1px solid var(--card-b);background:rgba(16,16,16,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink);cursor:pointer;
+    -webkit-tap-highlight-color:transparent;opacity:0;visibility:hidden;transform:scale(.8);transition:opacity .3s var(--ease),transform .3s var(--ease),visibility 0s .3s}
+  .mnav-b.show,.mnav-b[aria-expanded="true"]{opacity:1;visibility:visible;transform:none;transition:opacity .3s var(--ease),transform .3s var(--ease)}
+  .mnav-b:active{transform:scale(.94)}
+  .mnav-b svg{grid-area:1/1;width:22px;height:22px;position:relative;z-index:5;transition:opacity .25s var(--ease),transform .4s var(--ease)}
+  .mnav-b .x{opacity:0;transform:rotate(-90deg) scale(.6)}
+  .mnav-b[aria-expanded="true"] .m{opacity:0;transform:rotate(90deg) scale(.6)}
+  .mnav-b[aria-expanded="true"] .x{opacity:1;transform:none}
+  .mnav-p{display:flex;flex-direction:column;position:fixed;z-index:30;top:calc(10px + env(safe-area-inset-top));right:10px;left:10px;max-height:calc(100svh - 20px - env(safe-area-inset-top));
+    padding:22px 20px 18px;border-radius:var(--r);border:1px solid var(--card-b);background:rgba(16,16,16,.72);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+    transform-origin:calc(100% - 26px) 26px;opacity:0;visibility:hidden;transform:scale(.4);transition:opacity .3s var(--ease),transform .45s var(--ease),visibility 0s .45s}
+  .mnav-p.open{opacity:1;visibility:visible;transform:none;transition:opacity .25s var(--ease),transform .45s var(--ease)}
+  .mnav-p .t{margin:4px 0 18px;padding-right:56px;font:600 16px/30px var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+  .mnav-p ol{list-style:none;margin:0;padding:0;overflow:auto;overscroll-behavior:contain;position:relative;z-index:5}
+  .mnav-p a{display:flex;align-items:baseline;gap:16px;padding:11px 2px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;
+    opacity:0;transform:translateY(10px);transition:opacity .3s var(--ease),transform .4s var(--ease),color .2s}
+  .mnav-p li:last-child a{border-bottom:0}
+  .mnav-p.open a{opacity:1;transform:none;transition-delay:calc(60ms + var(--i) * 35ms)}
+  .mnav-p a b{flex:none;width:28px;font:600 13px var(--wide);color:var(--acc)}
+  .mnav-p a span{font:700 30px/1.08 var(--head);text-transform:uppercase}
+  .mnav-p a[aria-current="true"] span{color:var(--acc)}
+  .mnav-p a:active span{color:var(--acc)}
+  html.mnav-lock,html.mnav-lock body{overflow:hidden}
+}
+@media (max-width:900px) and (prefers-reduced-motion:reduce){.mnav-p,.mnav-p a,.mnav-b{transition:none!important}}
 </style>
 
 <nav class="nav" aria-label="Разделы">
@@ -716,6 +747,12 @@ main,.foot{position:relative;z-index:1}
   </div>
   <p class="fc">© 2026 Наталья Макиенко. Все права защищены.</p>
 </footer>
+<!-- телефон: оглавление по кнопке в правом верхнем углу -->
+<button class="mnav-b" type="button" aria-label="Оглавление" aria-expanded="false" aria-controls="mnav"><svg class="m" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h14M4 11h14M4 16h9"/></svg><svg class="x" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l10 10M16 6L6 16"/></svg></button>
+<nav class="mnav-p" id="mnav" aria-label="Оглавление">
+  <p class="t">Оглавление</p>
+  <ol></ol>
+</nav>
 <a class="up" href="#top" aria-label="Наверх"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 17V3M5 8l5-5 5 5"/></svg></a>
 
 <script src="wave.js?v=62"></script>
@@ -917,9 +954,26 @@ main,.foot{position:relative;z-index:1}
 })();
 </script>
 <script>
+// оглавление на телефоне: те же разделы, что в верхнем меню компьютера; кнопка видна после первого экрана и в открытом окне
+(function(){
+  var b=document.querySelector('.mnav-b'),p=document.getElementById('mnav'),ol=p.querySelector('ol'),root=document.documentElement;
+  var src=[].slice.call(document.querySelectorAll('.nav a'));
+  ol.innerHTML=src.map(function(a,i){return '<li><a href="'+a.getAttribute('href')+'" style="--i:'+i+'"><b>'+String(i+1).padStart(2,'0')+'</b><span>'+a.textContent+'</span></a></li>'}).join('');
+  var links=[].slice.call(ol.querySelectorAll('a'));
+  function shown(){b.classList.toggle('show',scrollY>innerHeight*.6)}
+  function open(on){p.classList.toggle('open',on);b.setAttribute('aria-expanded',on);root.classList.toggle('mnav-lock',on);
+    if(on){var cur=document.querySelector('.nav a.on'),h=cur&&cur.getAttribute('href');links.forEach(function(a){a.setAttribute('aria-current',a.getAttribute('href')===h?'true':'false')});setTimeout(function(){(links[0]||b).focus({preventScroll:true})},50)}
+    else shown()}
+  b.addEventListener('click',function(){open(!p.classList.contains('open'))});
+  links.forEach(function(a){a.addEventListener('click',function(){open(false)})});
+  addEventListener('keydown',function(e){if(e.key==='Escape'&&p.classList.contains('open')){open(false);b.focus()}});
+  addEventListener('scroll',shown,{passive:true});shown();
+})();
+</script>
+<script>
 // glow borders: each card gets the cursor in its own coordinates, so it also works inside the sideways row
 (function(){
-  var cards=[].slice.call(document.querySelectorAll('.sc .face, .tc, .cc, .rc, .jc'));
+  var cards=[].slice.call(document.querySelectorAll('.sc .face, .tc, .cc, .rc, .jc, .mnav-b, .mnav-p'));
   var glo=new Map();
   cards.forEach(function(c){var g=document.createElement('span');g.className='glo';g.setAttribute('aria-hidden','true');g.appendChild(document.createElement('i'));c.appendChild(g);glo.set(c,g)});
   // purple -> pink -> white across the screen width (the demo's yellow end is white here)

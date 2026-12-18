@@ -3,19 +3,19 @@
  "title": "Youth Lens",
  "binding": "magazine",
  "pages": [
-  "../news/p-2.jpg?v=2",
-  "../news/p-3.jpg?v=2",
-  "../news/p-4.jpg?v=2",
-  "../news/p-5.jpg?v=2",
-  "../news/p-6.jpg?v=2",
-  "../news/p-7.jpg?v=2"
+  "pg/news/p-2.webp",
+  "pg/news/p-3.webp",
+  "pg/news/p-4.webp",
+  "pg/news/p-5.webp",
+  "pg/news/p-6.webp",
+  "pg/news/p-7.webp"
  ],
- "cover": "../news/p-1.jpg?v=2",
+ "cover": "pg/news/p-1.webp",
  "surface": {
   "material": "flat",
   "finish": "ink"
  },
- "backCover": "../news/p-8.jpg?v=2",
+ "backCover": "pg/news/p-8.webp",
  "backSurface": {
   "material": "flat",
   "finish": "ink"

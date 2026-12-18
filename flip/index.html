@@ -22,7 +22,7 @@ footer{position:absolute;left:0;right:0;bottom:6px;display:flex;align-items:cent
 footer .sp{flex:0 0 14px}
 #position{min-width:9em;text-align:center;opacity:.6}
 #close-book{position:absolute;left:50%;bottom:52px;transform:translateX(-50%)}
-#loading{position:absolute;inset:0;display:grid;place-items:center;opacity:.5}
+#loading{position:absolute;inset:0;display:grid;place-items:center;opacity:.5;pointer-events:none}
 dialog{width:100vw;height:100vh;max-width:none;max-height:none;margin:0;border:0;padding:16px;background:#F7F6F4;color:#111;text-align:right}
 dialog img{display:block;max-width:100%;max-height:calc(100vh - 70px);margin:12px auto 0;box-shadow:0 0 0 1px #0001}
 .fallback{display:block;max-width:90%;max-height:90%;margin:auto;position:absolute;inset:0}
@@ -38,12 +38,16 @@ header{display:none}
   <button id="previous" aria-label="Назад">←</button><span id="position">обложка</span><button id="next" aria-label="Дальше">→</button>
   <span class="sp"></span><button id="sound">звук вкл</button><button id="inspect">крупно</button><button id="fullscreen">во весь экран</button>
 </footer>
-<div id="loading">открываю…</div>
+<div id="loading"></div>
 <dialog id="detail"><button id="detail-close">закрыть ✕</button><img id="detail-image" alt="Страница крупно"></dialog>
 <script>
+// описание и картинки начинают грузиться сразу, пока скачивается движок: сначала обложка, потом полосы
+{const B=(new URLSearchParams(location.search).get("b")||"mag").replace(/[^a-z0-9-]/g,"");
+window.__LEAFJ=fetch(B+".json?v=4").then(r=>r.json());
+__LEAFJ.then(j=>[j.cover,...j.pages,j.backCover].forEach(u=>u&&(new Image().src=u))).catch(()=>{})}
 // тема как у сайта: родитель передаёт ?theme=dark|light, иначе системная
 const th=new URLSearchParams(location.search).get("theme");if(th==="dark"||th==="light")document.documentElement.classList.add(th);
 </script>
-<script src="leaf.js?v=3"></script>
+<script src="leaf.js?v=4"></script>
 </body>
 </html>

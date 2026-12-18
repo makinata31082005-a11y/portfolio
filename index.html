@@ -125,24 +125,6 @@ a{color:inherit;text-decoration:none}
 /* холст шире книги на 10% с каждой стороны, чтобы размытая тень не обрезалась краем в жёсткую линию */
 .book canvas{position:absolute;left:-10%;top:-12%;width:120%;height:124%}
 /* евробуклет: лист А4 в три панели; сначала открывается левая (обложка), потом правая, получается полотно из трёх полос */
-.fold{position:relative;width:min(88cqw,124cqh);aspect-ratio:2100/1485;perspective:2600px;cursor:pointer}
-.fold>div{position:absolute;top:0;width:33.34%;height:100%;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.6,.05,.3,1)}
-.fold .m{left:33.33%}.fold .l{left:0;transform-origin:100% 50%;transform:rotateY(180deg)}.fold .r{left:66.66%;transform-origin:0 50%;transform:rotateY(-180deg)}
-.fold.s1 .l,.fold.s2 .l,.fold.s2 .r{transform:none}
-.fold:not(.s1):not(.s2) .l{transition-delay:.5s}
-.fold i{position:absolute;inset:0;backface-visibility:hidden;box-shadow:0 2.8cqw 7cqw -2cqw rgba(0,0,0,.22),0 .7cqw 2cqw -1cqw rgba(0,0,0,.08)}
-.fold i img{width:100%;height:100%;display:block}
-.fold i.out{transform:rotateY(180deg)}
-/* мягкие следы сгибов на внутренней стороне */
-.fold .m i::after,.fold .l .in::after,.fold .r .in::after{content:"";position:absolute;inset:0;pointer-events:none}
-.fold .m i::after{background:linear-gradient(90deg,rgba(0,0,0,.07),transparent 6%,transparent 94%,rgba(0,0,0,.07))}
-.fold .l .in::after{background:linear-gradient(270deg,rgba(0,0,0,.07),transparent 6%)}.fold .r .in::after{background:linear-gradient(90deg,rgba(0,0,0,.07),transparent 6%)}
-.fold{transition:transform 1.1s cubic-bezier(.6,.05,.3,1)}.fold.s1{transform:translateX(16.67%)}
-.fold:focus{outline:none}
-.fold i::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .55s;background:linear-gradient(90deg,rgba(0,0,0,.2),transparent 70%)}
-.fold .l i::before{background:linear-gradient(270deg,rgba(0,0,0,.2),transparent 70%)}
-.fold.mv .l i::before,.fold.mv .r i::before{opacity:1}
-@media (prefers-reduced-motion:reduce){.fold>div{transition:none}}
 
 /* Contact: белый экран, по центру кружевной конверт. Слои из одного фото (contact/build.py), поэтому кружево не меняется:
    клапан лежит сложенным на конверте (тот же клапан, повёрнутый на 180° вокруг сгиба), плавно поднимается, потом лист выезжает */
@@ -234,16 +216,6 @@ const BOOKS={magazine:{r:1754/1241,staples:1,crease:1,label:"Журнал",p:[1,
   // ?v=2: имена файлов совпадают со старыми заглушками, без метки браузер показывает их из кэша
   // газета Youth Lens: 8 полос, тонкая, поэтому без корешка и тени в сгибе
   newspaper:{r:1753/1240,flat:1,label:"Газета",p:[1,2,3,4,5,6,7,8].map(n=>[`news/p-${n}.jpg?v=2`,`Полоса ${n} газеты Youth Lens`])}};
-// евробуклет «М.М.М.»: клик раскрывает сначала левую панель, потом правую, третий клик складывает обратно
-const foldHtml=()=>{const f=(n,a)=>`<i class="${n}"><img src="booklet/${a}.jpg?v=2" alt=""></i>`;
-  return `<div class="fold" id="book" role="button" tabindex="0" aria-label="Евробуклет: клик раскрывает"><div class="m">${f("in","p-2")}</div><div class="r">${f("in","p-3")+f("out","flap")}</div><div class="l">${f("in","p-1")+f("out","cover")}</div></div>`};
-function bindFold(){const el=document.getElementById("book");let s=0;
-  // звук перелистывания из флипбука и тень на панели, пока она поворачивается
-  let snd;const play=()=>{try{snd=snd||new Audio("flip/sound/magazine.mp3");snd.currentTime=0;snd.volume=.65;snd.play().catch(()=>{})}catch(e){}};
-  const set=t=>{s=(t+3)%3;el.className="fold mv"+(s?" s"+s:"");play();clearTimeout(el.mvT);el.mvT=setTimeout(()=>el.classList.remove("mv"),1100)};
-  el.onclick=()=>set(s+1);el.onkeydown=e=>{if(e.key==="ArrowRight"||e.key==="Enter")set(s+1);if(e.key==="ArrowLeft")set(s-1)};
-  const pick=[["cover"],["p-1","p-2","flap"],["p-1","p-2","p-3"]];
-  el.visible=()=>pick[s].map(n=>Object.assign(new Image(),{src:`booklet/${n}.jpg?v=2`,alt:"Панель буклета"}));el.go=d=>{set(s+d);showLb()}}
 // описание слева: своё у работы, у остальных заглушка
 const cInfo=document.getElementById("cInfo"),INFO0=cInfo.innerHTML;
 const sec=(h,...ps)=>`<div><h3>${h}</h3>${ps.map(p=>`<p>${p}</p>`).join("")}</div>`;
@@ -270,8 +242,9 @@ const siteHtml=x=>embed?`<div class="site-frame"><div class="site-win"><iframe s
   :`<a class="site-link" href="${x.url}" target="_blank" rel="noopener"><b>${x.url.replace(/^https:\/\//,"")}</b><span>открыть сайт ↗</span><small>${x.note}</small></a>`;
 // книга листается загибом уголка: тянуть мышкой/пальцем или кликнуть по половине разворота
 // журнал (первая работа) — 3D-флипбук с тенями и звуком перелистывания, плеер в flip/
-const FLIP={magazine:"mag",zine:"zine",newspaper:"news"};
-const flipHtml=f=>`<iframe class="flip-case" src="flip/?b=${f}" title="Издание: листайте страницы" allow="fullscreen; autoplay"></iframe>`;
+// буклет — свой плеер flip/fold.html: кнопки, звук и тени как у флипбука, но раскрывается гармошкой
+const FLIP={magazine:"mag",zine:"zine",newspaper:"news",booklet:"fold"};
+const flipHtml=f=>`<iframe class="flip-case" src="${f==="fold"?"flip/fold.html":"flip/?b="+f}" title="Издание: листайте страницы" allow="fullscreen; autoplay"></iframe>`;
 const bookHtml=b=>`<div class="book closed-front" id="book" role="button" tabindex="0" aria-label="${b.label}: клик справа — вперёд, слева — назад, страницу можно тянуть за уголок"><canvas></canvas></div>`;
 function bindBook(b){const book=document.getElementById("book"),cv=book.querySelector("canvas"),ctx=cv.getContext("2d");
   const P=b.p.map(([src,alt])=>{if(typeof src!=="string")return src;const i=new Image();i.src=src;i.alt=alt;i.onload=()=>draw();return i});
@@ -380,8 +353,8 @@ function route(){const h=location.hash,m=h.match(/^#\/work\/(\d+)$/),w=m&&WORKS[
     const roles=document.getElementById("cRoles");if(roles)roles.innerHTML=w[1].split(" ").map(x=>`<span>${x}</span>`).join("");
     const fl=FLIP[key],b=fl?null:BOOKS[key];
     const site=SITES[w[1]];
-    document.getElementById("cStage").innerHTML=fl?flipHtml(fl):b?bookHtml(b):key==="booklet"?foldHtml():site?siteHtml(site):'<div class="ph" style="width:100%;height:100%">фото или видео работы</div>';
-    if(b)bindBook(b);if(key==="booklet"&&!fl)bindFold();
+    document.getElementById("cStage").innerHTML=fl?flipHtml(fl):b?bookHtml(b):site?siteHtml(site):'<div class="ph" style="width:100%;height:100%">фото или видео работы</div>';
+    if(b)bindBook(b);
     if(site&&embed){
       // сайт рендерится в ширину настольного экрана и уменьшается целиком, чтобы пропорции были как у настоящего; на телефоне — его мобильная версия
       const fr=document.querySelector(".site-frame"),win=fr.querySelector(".site-win"),f=win.firstChild;
@@ -390,7 +363,7 @@ function route(){const h=location.hash,m=h.match(/^#\/work\/(\d+)$/),w=m&&WORKS[
       new ResizeObserver(()=>{const W=fr.classList.contains("mob")?390:win.clientWidth<600?win.clientWidth:1470,k=win.clientWidth/W;
         f.style.width=W+"px";f.style.height=win.clientHeight/k+"px";f.style.transform=`scale(${k})`}).observe(win);
     }
-    document.getElementById("cZoom").hidden=!!fl||(!b&&key!=="booklet");
+    document.getElementById("cZoom").hidden=!!fl||!b;
     // название стоит одно по центру, потом уезжает в угол
     timer=setTimeout(()=>c.classList.add("settled"),900)}
   scrollTo(0,0)}

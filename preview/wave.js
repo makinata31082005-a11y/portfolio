@@ -138,7 +138,8 @@
     if(!still.matches)time+=dt*((lite?.7:.3)+1.5*Math.min(1,Math.abs(gap)*40));var C=key(s);
     var o=start();
     // nothing on the first screen; scrolling lets the fibres pour out of the figure and run ahead down the page
-    var goal=o[1]+(SYv>2?SYv*2.5+innerHeight*.1:0);if(head<0||still.matches)head=goal;head+=(goal-head)*e60(lite?.14:.05);
+    var goal=o[1]+(SYv>2?SYv*2.5+innerHeight*.1:0);if(head<0||still.matches)head=goal;
+    // scrolling back up: the fibres pull back into the figure quickly, so none hang loose below it on the first screenhead+=(goal-head)*e60(goal<head?.2:(lite?.14:.05));
     // first screen: no fibres have left the figure yet, so after one empty frame the GPU is left to the Spline figure
     var empty=head<=o[1]+.5;if(empty&&wasEmpty){if(SYv<=2){cancelAnimationFrame(rafId);asleep=true}return}wasEmpty=empty;
     // place the strip around the screen (centred), never past the end of the page

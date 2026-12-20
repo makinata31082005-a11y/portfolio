@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -122,13 +122,18 @@ a{color:inherit;text-decoration:none}
 .contact nav a{text-underline-offset:4px;text-decoration-thickness:1px}
 @media (hover:hover){.contact nav a:hover{text-decoration-line:underline}}
 .contact nav a:focus-visible{text-decoration-line:underline;outline:none}
+/* переключатель языка: правый нижний угол, как ссылки внизу; при наведении подчёркивание */
+.lang{position:fixed;right:var(--m);bottom:4dvh;z-index:3;background:none;border:0;padding:0;color:inherit;cursor:pointer;font:400 14px/1.4 "IBM Plex Mono",ui-monospace,Menlo,monospace;text-underline-offset:4px;text-decoration-thickness:1px}
+@media (hover:hover){.lang:hover{text-decoration-line:underline}}
+.lang:focus-visible{text-decoration-line:underline;outline:none}
+@media (max-width:600px){.lang{top:auto;bottom:calc(4dvh + 34px)}}
 </style>
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#/">Natalia Makienko</a>
-  <a class="brand mid" href="#/artworks">Artworks</a>
-  <a class="brand big" href="#/">Contact</a>
+  <a class="brand" href="#/" data-ru="Наталья Макиенко">Natalia Makienko</a>
+  <a class="brand mid" href="#/artworks" data-ru="Работы">Artworks</a>
+  <a class="brand big" href="#/" data-ru="Контакты">Contact</a>
 </header>
 
 <main class="works page" id="artworks">
@@ -137,14 +142,15 @@ a{color:inherit;text-decoration:none}
 
 <main class="contact page" id="contact" aria-label="Contact">
   <div class="stack">
-    <p class="hi">Hi!</p>
+    <p class="hi" data-ru="Привет!">Hi!</p>
     <figure>
       <img src="contact/natalia.webp" alt="Наталья Макиенко" width="960" height="640">
-      <figcaption style="margin-top:20px">Natalia Makienko, editorial designer. Thank you for coming</figcaption>
+      <figcaption style="margin-top:20px" data-ru="Наталья Макиенко, дизайнер изданий. Спасибо, что заглянули">Natalia Makienko, editorial designer. Thank you for coming</figcaption>
     </figure>
   </div>
-  <nav aria-label="Contact"><a href="#">tg</a><a href="#">mail</a><a href="#">phone</a><a href="#">cv</a></nav>
+  <nav aria-label="Contact"><a href="#" data-ru="телеграм">tg</a><a href="#" data-ru="почта">mail</a><a href="#" data-ru="телефон">phone</a><a href="#" data-ru="резюме">cv</a></nav>
 </main>
+<button class="lang" id="lang" type="button"></button>
 
 <main class="case page" id="case">
   <h2 class="c-title" id="cTitle"></h2>
@@ -164,7 +170,19 @@ a{color:inherit;text-decoration:none}
 <script>
 // shortcut: примеры работ по форматам, которые ты называла; заменить на настоящие названия и годы
 const WORKS=[["Magazine","magazine layout",2026],["Petersburg Diary Award","website",2025],["University Project","university",2026],["Black Sea Longread","longread",2024],["Zine","zine",2024],["Booklets","booklet",2024],["Newspaper","newspaper",2025]];
-document.getElementById("list").innerHTML=WORKS.map(([t,k,y],i)=>`<li><a href="#/work/${i}">${t}<sup>${k}, ${y}</sup></a></li>`).join("");
+// русская версия: название и тип работы (тип по-английски остаётся ключом для кейса)
+const WORKS_RU=[["Журнал","вёрстка журнала"],["Премия «Петербургского дневника»","сайт"],["Учебный проект","университет"],["Лонгрид «Чёрное море»","лонгрид"],["Зин","зин"],["Буклеты","буклет"],["Газета","газета"]];
+// язык: английский по умолчанию, выбор запоминается
+let langReady;
+let lang=localStorage.getItem("lang")==="ru"?"ru":"en";
+const wt=i=>lang==="ru"?WORKS_RU[i]:WORKS[i];
+function renderList(){document.getElementById("list").innerHTML=WORKS.map(([,, y],i)=>{const [t,k]=wt(i);return`<li><a href="#/work/${i}">${t}<sup>${k}, ${y}</sup></a></li>`}).join("")}
+function setLang(l){lang=l;localStorage.setItem("lang",l);document.documentElement.lang=l;
+  document.querySelectorAll("[data-ru]").forEach(e=>{e.dataset.en??=e.textContent;e.textContent=l==="ru"?e.dataset.ru:e.dataset.en});
+  const b=document.getElementById("lang");b.textContent=l==="ru"?"англ (eng)":"рус (ru)";b.lang=l==="ru"?"en":"ru";
+  renderList();if(langReady&&/^#\/work\//.test(location.hash))route()}
+document.getElementById("lang").onclick=()=>setLang(lang==="ru"?"en":"ru");
+langReady=false;setLang(lang);langReady=true;
 // фото из Figma-фрейма «galereya» (порядок слева направо), размеры в px как во фрейме
 const GALLERY=[[1,120,170],[2,120,170],[3,120,168],[4,120,170],[5,120,162],[6,212,150]];
 GALLERY.forEach(([i])=>new Image().src=`gallery/g-${i}.jpg`);
@@ -312,11 +330,13 @@ lb.onkeydown=e=>{if(e.key==="ArrowRight")document.getElementById("book").go(1);i
 function route(){const h=location.hash,m=h.match(/^#\/work\/(\d+)$/),w=m&&WORKS[+m[1]];
   // главная = страница контактов (#/ и #/contact)
   const id=w?"case":h==="#/artworks"?"artworks":"contact";
+  // в кейсе внизу справа своя кнопка «увеличить», там переключатель языка не показываем
+  document.getElementById("lang").hidden=id==="case";
   for(const v of ["artworks","case","contact"])document.getElementById(v).classList.toggle("on",v===id);
   document.querySelector(".mid").toggleAttribute("aria-current",id==="artworks"||id==="case");
   document.querySelector(".big").toggleAttribute("aria-current",id==="contact");
   const c=document.getElementById("case");c.classList.remove("settled");clearTimeout(timer);
-  if(w){document.getElementById("cTitle").textContent=w[0];document.getElementById("cKind").textContent=w[1];
+  if(w){document.getElementById("cTitle").textContent=wt(+m[1])[0];document.getElementById("cKind").textContent=wt(+m[1])[1];
     const key=w[1].split(" ")[0];cInfo.innerHTML=INFO[key]||INFO0;cInfo.scrollTop=0;
     const roles=document.getElementById("cRoles");if(roles)roles.innerHTML=w[1].split(" ").map(x=>`<span>${x}</span>`).join("");
     const fl=FLIP[key],b=fl?null:BOOKS[key];

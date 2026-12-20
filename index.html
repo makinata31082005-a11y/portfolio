@@ -22,28 +22,10 @@ a{color:inherit;text-decoration:none}
 /* Artworks начинается от середины шапки (по макету Натали в Figma), Contact в правом углу */
 .mid{position:absolute;left:50%}
 @media (max-width:760px){.mid{position:static;transform:none;margin-left:auto}.mid+.big{margin-left:14px}}
-.brand{transition:filter .25s,opacity .25s;font:400 clamp(32px,3.5vw,50px)/1 "Inter",Helvetica,sans-serif;letter-spacing:-.02em}
-.top nav{display:flex;gap:14px;font-size:13px;letter-spacing:.02em;text-transform:uppercase;padding-top:2px}
-.top nav a{transition:filter .25s,opacity .25s}
+/* кнопки шапки по макету Натали: Helvetica Neue 45 Light, 31/31, трекинг 0 */
+.brand{transition:filter .25s,opacity .25s;font:300 31px/31px "Helvetica Neue","HelveticaNeue-Light",Helvetica,Arial,sans-serif;letter-spacing:0}
 @media (hover:hover){.top:has(a:hover) a:not(:hover){filter:blur(2px);opacity:.5}}
-
-/* главная: слово portfolio из чёрного кружева конверта (home/lace.webp — кусок фото конверта из contact/base.jpg как есть, плитка с зеркальным повтором) */
-#home{position:relative}
-#home.on{display:grid;place-content:center;justify-items:center;gap:2dvh;padding:0 var(--m) var(--m);min-height:0}
-#home h1{font:900 clamp(64px,min(21vw,36dvh),360px)/.86 "Inter",sans-serif;letter-spacing:-.065em;padding:0 .06em .04em 0;color:transparent;
-  background:url(home/lace.webp?v=5) center/1.6em auto repeat;-webkit-background-clip:text;background-clip:text}
-/* три блока надписей — по скриншоту Натали; последняя строка каждого серая */
-#home .note{position:absolute;margin:0;font:500 13px/1.4 "Inter",sans-serif;text-transform:uppercase;letter-spacing:.02em}
-#home .note span{display:block;margin-top:1.4em}
-#home .n2 span:last-child,#home .n3 span{opacity:.5}
-#home .n1{left:var(--m);top:2%}#home .n2{left:var(--m);bottom:4%}#home .n3{right:var(--m);bottom:4%;text-align:right}
-@media (max-width:700px){#home .note{position:static;justify-self:start;margin-top:2dvh}#home .n1{order:-1;margin:0 0 2dvh}#home.on{place-content:center stretch}}
-/* главная = журнал-флипбук (flip/?b=home): обложка с кружевным словом portfolio, внутри письмо, содержание, интервью, цитата, буквица; задняя обложка ведёт в Contact */
-#home.on{display:block;padding:0}
-#home .flip{position:absolute;inset:0 var(--m) 2dvh;width:calc(100% - 2*var(--m));height:calc(100% - 2dvh);border:0;background:transparent}
-#home h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media (max-width:700px){#home.on{display:flex;flex-direction:column;padding:0 var(--m) var(--m)}#home .flip{position:static;inset:auto;width:100%;height:auto;flex:1 1 60dvh;min-height:0}
-  #home .n2,#home .n3{display:none}}
+/* главная теперь страница контактов; прежняя главная-флипбук (flip/?b=home) осталась в истории git и в папке flip/ */
 
 /* страницы: главная и Artworks */
 .page{display:none}.page.on{display:flex}
@@ -136,25 +118,18 @@ a{color:inherit;text-decoration:none}
 @media (min-width:900px){.contact figcaption{max-width:none}}
 @media (max-width:600px){.contact figcaption{font-size:16px;line-height:25px}}
 .contact nav{display:flex;gap:clamp(28px,5vw,64px);font-size:14px}
-.contact nav a,.contact nav span{transition:filter .25s,opacity .25s}
-@media (hover:hover){.contact nav:has(a:hover) a:not(:hover){filter:blur(2px);opacity:.5}}
+/* при наведении подчёркивание, как было раньше */
+.contact nav a{text-underline-offset:4px;text-decoration-thickness:1px}
+@media (hover:hover){.contact nav a:hover{text-decoration-line:underline}}
+.contact nav a:focus-visible{text-decoration-line:underline;outline:none}
 </style>
 </head>
 <body>
 <header class="top">
   <a class="brand" href="#/">Natalia Makienko</a>
-  <nav><a href="#">[ about ]</a></nav>
   <a class="brand mid" href="#/artworks">Artworks</a>
-  <a class="brand big" href="#/contact">Contact</a>
+  <a class="brand big" href="#/">Contact</a>
 </header>
-
-<main class="page" id="home" aria-label="Главная">
-  <h1>portfolio</h1>
-  <iframe class="flip" src="flip/?b=home&v=6" title="Портфолио в виде журнала: листайте страницы" allow="fullscreen; autoplay"></iframe>
-  <p class="note n1">Designing it,<br>seeing it,<br>making it real.</p>
-  <p class="note n2">Portfolio<br>graphic &amp;<br>editorial designer<span>Natalia Makienko</span><span>2026</span></p>
-  <p class="note n3">Magazines<br>zines<br>websites<span>Saint Petersburg</span></p>
-</main>
 
 <main class="works page" id="artworks">
   <ol id="list"></ol>
@@ -168,7 +143,7 @@ a{color:inherit;text-decoration:none}
       <figcaption style="margin-top:20px">Natalia Makienko, editorial designer. Thank you for coming</figcaption>
     </figure>
   </div>
-  <nav aria-label="Contact"><span>tg</span><span>mail</span><span>phone</span></nav>
+  <nav aria-label="Contact"><a href="#">tg</a><a href="#">mail</a><a href="#">phone</a><a href="#">cv</a></nav>
 </main>
 
 <main class="case page" id="case">
@@ -188,8 +163,8 @@ a{color:inherit;text-decoration:none}
 </dialog>
 <script>
 // shortcut: примеры работ по форматам, которые ты называла; заменить на настоящие названия и годы
-const WORKS=[["Magazine","magazine layout"],["Petersburg Diary Award","website"],["University Project","university"],["Black Sea Longread","longread"],["Zine","zine"],["Booklets","booklet"],["Newspaper","newspaper"]];
-document.getElementById("list").innerHTML=WORKS.map(([t,k],i)=>`<li><a href="#/work/${i}">${t}<sup>${k}, 20··</sup></a></li>`).join("");
+const WORKS=[["Magazine","magazine layout",2026],["Petersburg Diary Award","website",2025],["University Project","university",2026],["Black Sea Longread","longread",2024],["Zine","zine",2024],["Booklets","booklet",2024],["Newspaper","newspaper",2025]];
+document.getElementById("list").innerHTML=WORKS.map(([t,k,y],i)=>`<li><a href="#/work/${i}">${t}<sup>${k}, ${y}</sup></a></li>`).join("");
 // фото из Figma-фрейма «galereya» (порядок слева направо), размеры в px как во фрейме
 const GALLERY=[[1,120,170],[2,120,170],[3,120,168],[4,120,170],[5,120,162],[6,212,150]];
 GALLERY.forEach(([i])=>new Image().src=`gallery/g-${i}.jpg`);
@@ -335,8 +310,9 @@ document.getElementById("cZoom").onclick=()=>{lbPages.classList.remove("big");sh
 lb.onclick=e=>{const t=e.target;if(t.dataset.go)document.getElementById("book").go(+t.dataset.go);else if("close" in t.dataset)lb.close();else if(t.tagName==="IMG")lbPages.classList.toggle("big")};
 lb.onkeydown=e=>{if(e.key==="ArrowRight")document.getElementById("book").go(1);if(e.key==="ArrowLeft")document.getElementById("book").go(-1)};
 function route(){const h=location.hash,m=h.match(/^#\/work\/(\d+)$/),w=m&&WORKS[+m[1]];
-  const id=w?"case":h==="#/artworks"?"artworks":h==="#/contact"?"contact":"home";
-  for(const v of ["home","artworks","case","contact"])document.getElementById(v).classList.toggle("on",v===id);
+  // главная = страница контактов (#/ и #/contact)
+  const id=w?"case":h==="#/artworks"?"artworks":"contact";
+  for(const v of ["artworks","case","contact"])document.getElementById(v).classList.toggle("on",v===id);
   document.querySelector(".mid").toggleAttribute("aria-current",id==="artworks"||id==="case");
   document.querySelector(".big").toggleAttribute("aria-current",id==="contact");
   const c=document.getElementById("case");c.classList.remove("settled");clearTimeout(timer);

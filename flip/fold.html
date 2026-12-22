@@ -60,6 +60,12 @@ dialog{width:100vw;height:100vh;max-width:none;max-height:none;margin:0;border:0
 .fold .l i::before{background:linear-gradient(270deg,rgba(0,0,0,.22),transparent 70%)}
 .fold.mv .l i::before,.fold.mv .r i::before{opacity:1}
 @media (prefers-reduced-motion:reduce){.fold,.fold>div,.floor{transition:none}}
+/* палец: кнопки не меньше 40 px; своя кнопка полного экрана не нужна, на весь экран открывает страница сайта */
+@media (pointer:coarse){#stage{inset:0 0 56px}footer{gap:6px}footer button{min-height:40px;min-width:40px}#close-book{bottom:62px;min-height:40px}#fullscreen,footer .sp{display:none}#position{min-width:0}}
+@media (pointer:coarse){.fold{height:min(92cqh,calc(96cqw * 1483 / 2106))}}
+@media (pointer:coarse) and (max-aspect-ratio:6/5){.fold:not(.s1):not(.s2){transform:scale(1.35)}}
+@media (pointer:coarse){footer button{white-space:nowrap}}
+@media (pointer:coarse) and (max-width:340px){footer{gap:4px}footer button{padding:6px 8px}#position{display:none}}
 </style>
 <body>
 <div id="stage">

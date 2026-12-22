@@ -32,6 +32,10 @@ header{display:none}
 /* во весь экран: всегда светлая бумага сайта, как у буклета (без этого фон чёрный и кнопки не видны) */
 :root:fullscreen{--ink:#111;background:#F7F6F4}
 :root:fullscreen button:hover:not(:disabled){color:#F7F6F4}
+/* палец: кнопки не меньше 40 px; своя кнопка полного экрана не нужна, на весь экран открывает страница сайта */
+@media (pointer:coarse){#stage{inset:0 0 56px}footer{gap:6px}footer button{min-height:40px;min-width:40px}#close-book{bottom:62px;min-height:40px}#fullscreen,footer .sp{display:none}#position{min-width:0}}
+@media (pointer:coarse){footer button{white-space:nowrap}}
+@media (pointer:coarse) and (max-width:340px){footer{gap:4px}footer button{padding:6px 8px}#position{display:none}}
 </style>
 <body>
 <div id="stage" aria-label="Журнал: тяните страницу за край или нажимайте стрелки"></div>
@@ -44,6 +48,8 @@ header{display:none}
 <div id="loading"></div>
 <dialog id="detail"><button id="detail-close">закрыть ✕</button><img id="detail-image" alt="Страница крупно"></dialog>
 <script>
+// палец: поля вокруг книги меньше, чтобы на телефоне она была крупной (ширина, высота, потолок масштаба)
+if(matchMedia("(pointer:coarse)").matches)window.__FILL=[.95,.86,1.7];
 // описание и картинки начинают грузиться сразу, пока скачивается движок: сначала обложка, потом полосы
 {const B=(new URLSearchParams(location.search).get("b")||"mag").replace(/[^a-z0-9-]/g,"");
 window.__LEAFJ=fetch(B+".json?v=4").then(r=>r.json());
@@ -51,6 +57,6 @@ __LEAFJ.then(j=>[j.cover,...j.pages,j.backCover].forEach(u=>u&&(new Image().src=
 // тема как у сайта: родитель передаёт ?theme=dark|light, иначе системная
 const th=new URLSearchParams(location.search).get("theme");if(th==="dark"||th==="light")document.documentElement.classList.add(th);
 </script>
-<script src="leaf.js?v=6"></script>
+<script src="leaf.js?v=7"></script>
 </body>
 </html>

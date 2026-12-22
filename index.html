@@ -37,13 +37,16 @@ a{color:inherit;text-decoration:none}
 .works ol{list-style:none;text-align:center}
 .works li a{position:relative;display:inline-flex;align-items:flex-start;gap:8px;font:500 clamp(16px,min(4.6vw,6.2dvh),68px)/1.12 "Inter",Helvetica,sans-serif;letter-spacing:-.03em;transition:opacity .25s}
 .works li sup{position:absolute;left:100%;margin-left:8px;font:400 12px/1 "Inter",sans-serif;letter-spacing:.02em;text-transform:uppercase;padding-top:.7em;white-space:nowrap}
-.works ol:has(a:hover) a:not(:hover){opacity:.2}
+@media (hover:hover){.works ol:has(a:hover) a:not(:hover){opacity:.2}}
 /* шлейф из фото работ за курсором (Catarina Nery): фото появляются подряд и тают */
 .works{position:relative;isolation:isolate}
 .works ol{position:relative;z-index:1}
 .trail{position:fixed;display:block;object-fit:cover;pointer-events:none;z-index:0;transform:translate(-50%,-50%) rotate(var(--r));animation:fade 1.1s ease-in forwards}
 @keyframes fade{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--r)) scale(.85)}12%{opacity:1;transform:translate(-50%,-50%) rotate(var(--r)) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--r)) scale(.92)}}
 @media (prefers-reduced-motion:reduce){.trail{display:none}}
+/* на телефоне курсора нет: шлейф тянется за пальцем, поэтому страница не перехватывает жест (щипок для увеличения остаётся) */
+@media (pointer:coarse){.works{touch-action:pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  .works a{-webkit-user-drag:none}}
 @media (max-width:760px){.works li sup{display:none}}
 
 /* кейс (Esther Ramon): сначала одно название по центру, потом оно уезжает в левый верхний угол,
@@ -252,13 +255,32 @@ langReady=false;setLang(lang);langReady=true;
 const GALLERY=[[1,120,170],[2,120,170],[3,120,168],[4,120,170],[5,120,162],[6,212,150]];
 GALLERY.forEach(([i])=>new Image().src=`gallery/g-${i}.jpg`);
 const page=document.getElementById("artworks");let lx=0,ly=0,n=0;
-page.addEventListener("mousemove",e=>{
-  if(Math.hypot(e.clientX-lx,e.clientY-ly)<56)return;lx=e.clientX;ly=e.clientY;
+const drop=(x,y)=>{
   const [i,gw,gh]=GALLERY[n%GALLERY.length],d=document.createElement("img");
-  d.className="trail";d.src=`gallery/g-${i}.jpg`;d.alt="";d.width=gw;d.height=gh;d.style.left=lx+"px";d.style.top=ly+"px";
+  d.className="trail";d.src=`gallery/g-${i}.jpg`;d.alt="";d.width=gw;d.height=gh;d.style.left=x+"px";d.style.top=y+"px";
   d.style.setProperty("--r","0deg");n++;
   page.append(d);d.addEventListener("animationend",()=>d.remove());
-});
+};
+const move=e=>{
+  if(Math.hypot(e.clientX-lx,e.clientY-ly)<(e.pointerType==="mouse"?56:44))return;lx=e.clientX;ly=e.clientY;drop(lx,ly);
+};
+page.addEventListener("pointermove",move);
+// палец: первое фото сразу под касанием; любое касание прерывает вступление
+page.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")return;stopIntro();lx=e.clientX;ly=e.clientY;drop(lx,ly)});
+// вступление на телефоне: при открытии Artworks фото сами проходят волной над списком и под ним, чтобы названия читались
+let intro=[];
+function stopIntro(){intro.forEach(clearTimeout);intro=[]}
+function playIntro(){
+  stopIntro();
+  // в горизонтальном телефоне над и под списком нет места, там только палец
+  if(!matchMedia("(pointer:coarse)").matches||matchMedia("(prefers-reduced-motion:reduce)").matches||innerHeight<500)return;
+  intro.push(setTimeout(()=>{
+    const a=page.getBoundingClientRect(),l=document.getElementById("list").getBoundingClientRect(),K=6;
+    const upper=(a.top+l.top)/2,lower=(l.bottom+a.bottom)/2,amp=Math.max(0,Math.min(40,(l.top-a.top)/2-85));
+    for(let k=0;k<K*2;k++){const u=(k%K)/(K-1),top=k<K,x=a.left+a.width*(.16+.68*(top?u:1-u)),y=(top?upper:lower)+Math.sin(u*Math.PI*2)*amp;
+      intro.push(setTimeout(()=>drop(x,y),k*240))}
+  },350));
+}
 let timer;
 // задняя обложка журнала — тёмная плашка с подписью
 const plate=t=>{const c=document.createElement("canvas");c.width=620;c.height=877;const x=c.getContext("2d");
@@ -437,6 +459,9 @@ function route(){media.classList.remove("full");const h=location.hash,m=h.match(
     document.getElementById("cFull").hidden=!(fl||site&&embed);
     // название стоит одно по центру, потом уезжает в угол
     timer=setTimeout(()=>c.classList.add("settled"),900)}
+  // фото шлейфа не должны оставаться на скрытой странице
+  page.querySelectorAll(".trail").forEach(d=>d.remove());
+  if(id==="artworks")playIntro();else stopIntro();
   scrollTo(0,0)}
 addEventListener("hashchange",route);route();
 

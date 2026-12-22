@@ -215,6 +215,14 @@ p{margin:0 0 1em}
 .tgrid::-webkit-scrollbar{display:none}
 .tgrid:focus-visible{outline:2px solid var(--acc);outline-offset:6px}
 .tgrid .tc{flex:0 0 340px;scroll-snap-align:start}
+.tnav{display:flex;justify-content:flex-end;gap:12px;margin-top:28px}
+.tnav button{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--ink);background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:background .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease),opacity .2s,transform .12s var(--ease)}
+.tnav button:hover:not(:disabled){background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.tnav button:active:not(:disabled){transform:scale(.94)}
+.tnav button:disabled{opacity:.3;cursor:default}
+.tnav svg{width:20px;height:20px}
+@media (min-width:901px){.tgrid{cursor:grab}.tgrid.drag{cursor:grabbing;scroll-snap-type:none;user-select:none;-webkit-user-select:none}}
+@media (max-width:900px){.tnav{display:none}}
 .tc{padding:30px 28px 32px;position:relative;z-index:1;min-height:clamp(220px,34vh,320px)}
 .tc h3{margin:0 0 14px;font:600 19px/1.25 var(--wide);text-transform:uppercase;color:var(--acc)}
 .tc p{margin:0;color:#d0d0d0;font-size:16px;line-height:1.55}
@@ -328,6 +336,7 @@ p{margin:0 0 1em}
   [data-iv="idx"] .qi .ans .card{max-height:none;padding:20px}
   .seek{font-size:15px;padding:12px 18px;margin-bottom:24px}
   .up{right:16px;bottom:16px;width:46px;height:46px}
+  .foot{padding-bottom:78px}
   .foot .fr{grid-template-columns:minmax(0,1fr)}
 }
 /* laptop screens: slightly tighter cards so every block still sits on one screen */
@@ -553,25 +562,29 @@ main,.foot{position:relative;z-index:1}
 .tiltask p{margin:0 0 20px;font:400 15px/1.5 var(--body);color:var(--dim)}
 .tiltask .row{display:flex;gap:10px}
 .tiltask .btn{flex:1}
-/* телефон: оглавление по кнопке в правом верхнем углу. Кнопка и окно — стекло, как карточки, с той же живой подсветкой
-   края (.glo); полоса меню сверху на телефоне больше не показывается */
-.mnav-b,.mnav-p{display:none}
+/* телефон: чёрная верхняя плашка с кнопкой оглавления. Уезжает при прокрутке вниз, возвращается при прокрутке вверх.
+   Окно оглавления — стекло, как карточки, с живой подсветкой края (.glo); у кнопки свечения нет */
+.mbar,.mnav-b,.mnav-p{display:none}
 @media (max-width:900px){
   .nav{display:none!important}
-  .mnav-b{display:grid;place-items:center;position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:31;width:52px;height:52px;padding:0;border-radius:50%;
-    border:1px solid var(--card-b);background:rgba(16,16,16,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink);cursor:pointer;
-    -webkit-tap-highlight-color:transparent;opacity:0;visibility:hidden;transform:scale(.8);transition:opacity .3s var(--ease),transform .3s var(--ease),visibility 0s .3s}
-  .mnav-b.show,.mnav-b[aria-expanded="true"]{opacity:1;visibility:visible;transform:none;transition:opacity .3s var(--ease),transform .3s var(--ease)}
-  .mnav-b:active{transform:scale(.94)}
-  .mnav-b svg{grid-area:1/1;width:22px;height:22px;position:relative;z-index:5;transition:opacity .25s var(--ease),transform .4s var(--ease)}
+  .mbar{display:block;position:fixed;z-index:29;top:0;left:0;right:0;height:calc(62px + env(safe-area-inset-top));background:#0e0e0e;border-bottom:1px solid var(--line);
+    visibility:hidden;transform:translateY(-101%);transition:transform .3s var(--ease),visibility 0s .3s}
+  .mbar.show{visibility:visible;transform:none;transition:transform .3s var(--ease)}
+  .mnav-b{display:grid;place-items:center;position:fixed;top:calc(12px + env(safe-area-inset-top));right:20px;z-index:31;width:38px;height:38px;padding:0;border-radius:50%;
+    border:1px solid var(--card-b);background:none;color:var(--ink);cursor:pointer;
+    -webkit-tap-highlight-color:transparent;visibility:hidden;transform:translateY(calc(-63px - env(safe-area-inset-top)));transition:transform .3s var(--ease),visibility 0s .3s,border-color .2s}
+  .mnav-b::after{content:"";position:absolute;inset:-5px}
+  .mnav-b.show,.mnav-b[aria-expanded="true"]{visibility:visible;transform:none;transition:transform .3s var(--ease),border-color .2s}
+  .mnav-b[aria-expanded="true"]{border-color:transparent}
+  .mnav-b svg{grid-area:1/1;width:18px;height:18px;transition:opacity .25s var(--ease),transform .4s var(--ease)}
   .mnav-b .x{opacity:0;transform:rotate(-90deg) scale(.6)}
   .mnav-b[aria-expanded="true"] .m{opacity:0;transform:rotate(90deg) scale(.6)}
   .mnav-b[aria-expanded="true"] .x{opacity:1;transform:none}
-  .mnav-p{display:flex;flex-direction:column;position:fixed;z-index:30;top:calc(10px + env(safe-area-inset-top));right:10px;left:10px;max-height:calc(100svh - 20px - env(safe-area-inset-top));
-    padding:22px 20px 18px;border-radius:var(--r);border:1px solid var(--card-b);background:rgba(16,16,16,.72);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
-    transform-origin:calc(100% - 26px) 26px;opacity:0;visibility:hidden;transform:scale(.4);transition:opacity .3s var(--ease),transform .45s var(--ease),visibility 0s .45s}
+  .mnav-p{display:flex;flex-direction:column;position:fixed;z-index:30;top:calc(6px + env(safe-area-inset-top));right:10px;left:10px;max-height:calc(100svh - 16px - env(safe-area-inset-top));
+    padding:10px 20px 18px;border-radius:var(--r);border:1px solid var(--card-b);background:rgba(16,16,16,.72);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+    transform-origin:calc(100% - 29px) 25px;opacity:0;visibility:hidden;transform:scale(.4);transition:opacity .3s var(--ease),transform .45s var(--ease),visibility 0s .45s}
   .mnav-p.open{opacity:1;visibility:visible;transform:none;transition:opacity .25s var(--ease),transform .45s var(--ease)}
-  .mnav-p .t{margin:4px 0 18px;padding-right:56px;font:600 16px/30px var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+  .mnav-p .t{margin:0 0 18px;padding-right:56px;font:600 16px/30px var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
   .mnav-p ol{list-style:none;margin:0;padding:0;overflow:auto;overscroll-behavior:contain;position:relative;z-index:5}
   .mnav-p a{display:flex;align-items:baseline;gap:16px;padding:11px 2px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;
     opacity:0;transform:translateY(10px);transition:opacity .3s var(--ease),transform .4s var(--ease),color .2s}
@@ -583,7 +596,7 @@ main,.foot{position:relative;z-index:1}
   .mnav-p a:active span{color:var(--acc)}
   html.mnav-lock,html.mnav-lock body{overflow:hidden}
 }
-@media (max-width:900px) and (prefers-reduced-motion:reduce){.mnav-p,.mnav-p a,.mnav-b{transition:none!important}}
+@media (max-width:900px) and (prefers-reduced-motion:reduce){.mnav-p,.mnav-p a,.mnav-b,.mbar{transition:none!important}}
 </style>
 
 <nav class="nav" aria-label="Разделы">
@@ -689,6 +702,7 @@ main,.foot{position:relative;z-index:1}
       <article class="tc card"><h3>Системное обучение</h3><p>Маленькими шагами к большой цели. Если кажется, что учебы слишком много, разбей ее на микрозадачи. Записывай самые мелкие шаги, например: открыть лекцию. Такая дробность снижает стресс.</p></article>
       <article class="tc card"><h3>Метод “учитель сам себе”</h3><p>После изучения темы объясни её самому себе, но так, будто рассказываешь ребенку. Чем проще твое объяснение — тем лучше ты понял материал.</p></article>
     </div>
+    <div class="tnav"><button type="button" data-d="-1" aria-label="Листать влево"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M17 10H3M8 5l-5 5 5 5"/></svg></button><button type="button" data-d="1" aria-label="Листать вправо"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 10h14M12 5l5 5-5 5"/></svg></button></div>
   </div>
 </section>
 
@@ -754,6 +768,7 @@ main,.foot{position:relative;z-index:1}
   <p class="fc">© 2026 Наталья Макиенко. Все права защищены.</p>
 </footer>
 <!-- телефон: оглавление по кнопке в правом верхнем углу -->
+<div class="mbar" aria-hidden="true"></div>
 <button class="mnav-b" type="button" aria-label="Оглавление" aria-expanded="false" aria-controls="mnav"><svg class="m" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h14M4 11h14M4 16h9"/></svg><svg class="x" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l10 10M16 6L6 16"/></svg></button>
 <nav class="mnav-p" id="mnav" aria-label="Оглавление">
   <p class="t">Оглавление</p>
@@ -791,24 +806,18 @@ main,.foot{position:relative;z-index:1}
   function tiltAsk(f){
     const D=window.DeviceOrientationEvent;
     if(f.motion!=='tilt'||!D||typeof D.requestPermission!=='function')return;
-    const K='uspet-tilt';
-    const ask=()=>f.tilt().then(ok=>{try{localStorage.setItem(K,ok?'yes':'no')}catch(e){}return ok});
-    let was='';try{was=localStorage.getItem(K)||''}catch(e){}
-    if(was==='yes'){
-      // уже разрешали: Safari ответит без окна, но всё равно только из касания — берём первое касание экрана
-      const once=()=>ask().then(ok=>{if(ok){removeEventListener('touchend',once);removeEventListener('click',once)}});
-      addEventListener('touchend',once,{passive:true});addEventListener('click',once);return;
-    }
-    if(was==='no'||sessionStorage.getItem(K))return;
-    setTimeout(()=>{
-      if(scrollY>innerHeight*.5)return;
+    // Ничего не запоминаем: Safari забывает разрешение, когда вкладку закрывают. Без касания он отвечает «granted» или
+    // «denied», только если доступ уже решён в этом сеансе, а иначе отказывает — тогда показываем наше окно.
+    // Системное окно iPhone выходит только после кнопки «Разрешить»
+    D.requestPermission().then(r=>{if(r==='granted')f.tilt();else if(r!=='denied')show()}).catch(show);
+    function show(){setTimeout(()=>{
       const w=document.createElement('div');w.className='tiltask';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-labelledby','tilt-h');
       w.innerHTML='<div class="box"><h2 id="tilt-h">Наклоните телефон</h2><p>Фигура на первом экране двигается вслед за наклоном. Для этого Safari один раз спросит доступ к датчику движения.</p><div class="row"><button class="btn" type="button" data-no>Не сейчас</button><button class="btn main" type="button" data-yes>Разрешить</button></div></div>';
       document.body.appendChild(w);requestAnimationFrame(()=>w.classList.add('show'));
       const close=()=>{w.classList.remove('show');setTimeout(()=>w.remove(),300)};
-      w.querySelector('[data-yes]').onclick=()=>{ask();close()};
-      w.querySelector('[data-no]').onclick=()=>{try{sessionStorage.setItem(K,'later')}catch(e){}close()};
-    },1200);
+      w.querySelector('[data-yes]').onclick=()=>{f.tilt();close()};
+      w.querySelector('[data-no]').onclick=close;
+    },1200)}
   }
 </script>
 <script>
@@ -841,7 +850,7 @@ main,.foot{position:relative;z-index:1}
     else if(nav.classList.contains('show')&&!navT)navT=setTimeout(function(){navT=0;nav.classList.remove('show')},700)},{passive:true});
   document.documentElement.addEventListener('pointerleave',function(){if(!atTop)nav.classList.remove('show')});
   var atTop=true,mobQ=matchMedia('(max-width: 900px)'),lastY=scrollY,secs=$('main .sec'),cur0=null;
-  function onScroll(){up.classList.toggle('show',scrollY>innerHeight*.8);
+  function onScroll(){if(!mobQ.matches)up.classList.toggle('show',scrollY>innerHeight*.8);
     if(mobQ.matches){
       // phones: the menu slides in when the page is scrolled up, and away when it is scrolled down or back on the first screen
       var dy=scrollY-lastY;if(Math.abs(dy)>6){if(scrollY<innerHeight*.6||dy>0)nav.classList.remove('show');else nav.classList.add('show');lastY=scrollY}
@@ -857,6 +866,8 @@ main,.foot{position:relative;z-index:1}
   if('IntersectionObserver' in window){var secIO=new IntersectionObserver(function(es){es.forEach(function(e){var line=e.rootBounds?e.rootBounds.bottom:innerHeight*.4;
       if(e.boundingClientRect.top<line+1)above.add(e.target);else above.delete(e.target)});mark()},{rootMargin:'0px 0px -60% 0px'});
     secs.forEach(function(sec){secIO.observe(sec)})}
+  // на телефоне стрелка «наверх» появляется, когда виден подвал
+  if('IntersectionObserver' in window)new IntersectionObserver(function(es){if(mobQ.matches)up.classList.toggle('show',es[es.length-1].isIntersecting)}).observe(document.querySelector('.foot'));
   addEventListener('scroll',onScroll,{passive:true});atTop=!mobQ.matches;onScroll();if(!mobQ.matches)nav.classList.add('show')
 
   // statistics cards
@@ -960,16 +971,38 @@ main,.foot{position:relative;z-index:1}
 })();
 </script>
 <script>
+// «Управляй временем» с обычной мышкой: стрелки листают на одну карточку, ряд можно тянуть мышкой
+(function(){
+  var g=document.querySelector('#timemanagement .tgrid'),btn=[].slice.call(document.querySelectorAll('.tnav button'));if(!g||!btn.length)return;
+  var cards=[].slice.call(g.querySelectorAll('.tc'));
+  function step(){return cards[1].offsetLeft-cards[0].offsetLeft}
+  function ends(){btn[0].disabled=g.scrollLeft<4;btn[1].disabled=g.scrollLeft>g.scrollWidth-g.clientWidth-4}
+  btn.forEach(function(x){x.addEventListener('click',function(){g.scrollBy({left:x.dataset.d*step(),behavior:'smooth'})})});
+  g.addEventListener('scroll',ends,{passive:true});addEventListener('resize',ends);ends();
+  var x0=null,l0=0;
+  g.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'||e.button)return;x0=e.clientX;l0=g.scrollLeft});
+  g.addEventListener('pointermove',function(e){if(x0===null)return;if(!g.classList.contains('drag')){if(Math.abs(e.clientX-x0)<4)return;g.classList.add('drag');g.setPointerCapture(e.pointerId)}g.scrollLeft=l0-(e.clientX-x0)});
+  function end(){if(x0===null)return;x0=null;if(!g.classList.contains('drag'))return;
+    var to=Math.min(Math.round(g.scrollLeft/step())*step(),g.scrollWidth-g.clientWidth);g.scrollTo({left:to,behavior:'smooth'});
+    setTimeout(function(){g.classList.remove('drag')},350)}
+  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+})();
+</script>
+<script>
 // оглавление на телефоне: те же разделы, что в верхнем меню компьютера; кнопка видна после первого экрана и в открытом окне
 (function(){
   var b=document.querySelector('.mnav-b'),p=document.getElementById('mnav'),ol=p.querySelector('ol'),root=document.documentElement;
   var src=[].slice.call(document.querySelectorAll('.nav a'));
   ol.innerHTML=src.map(function(a,i){return '<li><a href="'+a.getAttribute('href')+'" style="--i:'+i+'"><b>'+String(i+1).padStart(2,'0')+'</b><span>'+a.textContent+'</span></a></li>'}).join('');
   var links=[].slice.call(ol.querySelectorAll('a'));
-  function shown(){b.classList.toggle('show',scrollY>innerHeight*.6)}
+  // плашка с кнопкой: вниз — уезжает, вверх — появляется, на первом экране её нет
+  var bar=document.querySelector('.mbar'),last=scrollY;
+  function bars(on){bar.classList.toggle('show',on);b.classList.toggle('show',on)}
+  function shown(){var y=Math.max(0,Math.min(scrollY,root.scrollHeight-innerHeight)),d=y-last;
+    if(y<innerHeight*.6){bars(false);last=y}else if(Math.abs(d)>6){bars(d<0);last=y}}
   function open(on){p.classList.toggle('open',on);b.setAttribute('aria-expanded',on);root.classList.toggle('mnav-lock',on);
     if(on){var cur=document.querySelector('.nav a.on'),h=cur&&cur.getAttribute('href');links.forEach(function(a){a.setAttribute('aria-current',a.getAttribute('href')===h?'true':'false')});setTimeout(function(){(links[0]||b).focus({preventScroll:true})},50)}
-    else shown()}
+    else b.focus({preventScroll:true})}
   b.addEventListener('click',function(){open(!p.classList.contains('open'))});
   links.forEach(function(a){a.addEventListener('click',function(){open(false)})});
   addEventListener('keydown',function(e){if(e.key==='Escape'&&p.classList.contains('open')){open(false);b.focus()}});
@@ -979,7 +1012,7 @@ main,.foot{position:relative;z-index:1}
 <script>
 // glow borders: each card gets the cursor in its own coordinates, so it also works inside the sideways row
 (function(){
-  var cards=[].slice.call(document.querySelectorAll('.sc .face, .tc, .cc, .rc, .jc, .mnav-b, .mnav-p'));
+  var cards=[].slice.call(document.querySelectorAll('.sc .face, .tc, .cc, .rc, .jc, .mnav-p'));
   var glo=new Map();
   cards.forEach(function(c){var g=document.createElement('span');g.className='glo';g.setAttribute('aria-hidden','true');g.appendChild(document.createElement('i'));c.appendChild(g);glo.set(c,g)});
   // purple -> pink -> white across the screen width (the demo's yellow end is white here)

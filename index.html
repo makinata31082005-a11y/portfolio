@@ -256,9 +256,9 @@ langReady=false;setLang(lang);langReady=true;
 const GALLERY=[[1,120,170],[2,120,170],[3,120,168],[4,120,170],[5,120,162],[6,212,150]];
 GALLERY.forEach(([i])=>new Image().src=`gallery/g-${i}.jpg`);
 const page=document.getElementById("artworks");let lx=0,ly=0,n=0;
-const drop=(x,y)=>{
+const drop=(x,y,max=Infinity)=>{
   const [i,gw,gh]=GALLERY[n%GALLERY.length],d=document.createElement("img");
-  d.className="trail";d.src=`gallery/g-${i}.jpg`;d.alt="";d.width=gw;d.height=gh;d.style.left=x+"px";d.style.top=y+"px";
+  d.className="trail";d.src=`gallery/g-${i}.jpg`;d.alt="";const k=Math.min(1,max/gh);d.width=gw*k;d.height=gh*k;d.style.left=x+"px";d.style.top=y+"px";
   d.style.setProperty("--r","0deg");n++;
   page.append(d);d.addEventListener("animationend",()=>d.remove());
 };
@@ -276,10 +276,15 @@ function playIntro(){
   // в горизонтальном телефоне над и под списком нет места, там только палец
   if(!matchMedia("(pointer:coarse)").matches||matchMedia("(prefers-reduced-motion:reduce)").matches||innerHeight<500)return;
   intro.push(setTimeout(()=>{
+    // волна идёт только в свободном месте: фото уменьшаются под его высоту, чтобы не заезжать на шапку и названия
     const a=page.getBoundingClientRect(),l=document.getElementById("list").getBoundingClientRect(),K=6;
-    const upper=(a.top+l.top)/2,lower=(l.bottom+a.bottom)/2,amp=Math.max(0,Math.min(40,(l.top-a.top)/2-85));
-    for(let k=0;k<K*2;k++){const u=(k%K)/(K-1),top=k<K,x=a.left+a.width*(.16+.68*(top?u:1-u)),y=(top?upper:lower)+Math.sin(u*Math.PI*2)*amp;
-      intro.push(setTimeout(()=>drop(x,y),k*240))}
+    let t=0;
+    [[a.top,l.top],[l.bottom,a.bottom]].forEach(([from,to],row)=>{
+      const room=to-from,h=Math.min(170,room-8);if(h<64)return;
+      const amp=Math.min(40,(room-h)/2);
+      for(let k=0;k<K;k++){const u=k/(K-1),x=a.left+a.width*(.16+.68*(row?1-u:u)),y=(from+to)/2+Math.sin(u*Math.PI*2)*amp;
+        intro.push(setTimeout(()=>drop(x,y,h),t++*240))}
+    });
   },350));
 }
 let timer;

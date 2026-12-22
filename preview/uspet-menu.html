@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Успеть всё: варианты меню</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Oswald:wght@500;700&family=Unbounded:wght@600&display=swap">
+<style>
+:root{--bg:#1c1c1c;--ink:#f2f2f2;--dim:#a3a3a3;--line:rgba(255,255,255,.14);--acc:#ff7eb9;--ease:cubic-bezier(.22,1,.36,1);
+  --head:"Oswald","Arial Narrow",sans-serif;--wide:"Unbounded","Arial Black",sans-serif;--body:"Manrope",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0b0b0b;color:var(--ink);font-family:var(--body);overflow:hidden}
+.phone{position:relative;width:100%;height:100%;height:100dvh;overflow:hidden;background:#0f0b0d;margin:0 auto}
+@media (min-width:600px){.phone{width:393px;height:min(852px,calc(100dvh - 32px));margin:16px auto;border-radius:36px}}
+button,a{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-decoration:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+
+/* страница под меню: снимок сайта */
+.page{position:absolute;inset:0;background:var(--bg) url(img/menu-bg.webp) top center/100% auto no-repeat;clip-path:inset(0 0 0 0 round 0);transition:clip-path .65s var(--ease)}
+.shade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s var(--ease)}
+.bar{position:absolute;z-index:2;left:0;right:0;top:0;height:calc(88px + env(safe-area-inset-top));pointer-events:none;background:linear-gradient(rgba(28,28,28,.92) 0,rgba(28,28,28,.82) 30%,rgba(28,28,28,.55) 55%,rgba(28,28,28,.22) 78%,rgba(28,28,28,0) 100%)}
+.burger{position:absolute;z-index:6;top:calc(12px + env(safe-area-inset-top));right:20px;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--acc);background:rgba(28,28,28,.88);color:var(--acc);display:grid;place-items:center;transition:background .3s,border-color .3s,color .3s}
+.burger::after{content:"";position:absolute;inset:-5px}
+.burger svg{grid-area:1/1;width:18px;height:18px;transition:opacity .25s var(--ease),transform .45s var(--ease)}
+.burger .x,.open .burger .m{opacity:0;transform:rotate(90deg) scale(.6)}
+.open .burger .x{opacity:1;transform:none}
+.open .burger{background:none;border-color:transparent;color:var(--ink)}
+
+.menu{position:absolute;z-index:4;visibility:hidden}
+.open .menu{visibility:visible}
+.menu ol{list-style:none}
+.menu li button{width:100%;text-align:left;display:flex;align-items:center}
+
+/* А — как на видео: страница отъезжает краем, справа тёмная панель */
+[data-v="a"] .menu{top:0;bottom:0;right:0;width:74%;padding:calc(108px + env(safe-area-inset-top)) 18px 24px 22px;transform:translateX(28px);opacity:0;transition:transform .6s var(--ease),opacity .4s,visibility 0s .6s}
+[data-v="a"].open .menu{transform:none;opacity:1;transition:transform .7s var(--ease) .08s,opacity .5s .08s}
+[data-v="a"].open .page{clip-path:inset(10px calc(74% + 0px) 10px 10px round 16px)}
+[data-v="a"].open .shade{opacity:.5}
+[data-v="a"].open .bar{opacity:0}
+[data-v="a"] .label{font:500 12px var(--body);color:var(--dim);margin-bottom:14px}
+[data-v="a"] li button{min-height:44px;font:500 23px/1.2 var(--body);transition:color .25s}
+[data-v="a"] li button::before{content:"—";width:0;overflow:hidden;opacity:0;transition:width .35s var(--ease),opacity .25s,margin .35s var(--ease)}
+[data-v="a"] li button[aria-current="true"],[data-v="a"] li button:active{color:var(--acc)}
+[data-v="a"] li button[aria-current="true"]::before,[data-v="a"] li button:active::before{width:.9em;margin-right:6px;opacity:1}
+[data-v="a"] .foot{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);display:grid;justify-items:start}
+[data-v="a"] .foot a{min-height:36px;display:flex;align-items:center;font:500 14px var(--body)}
+
+/* Б — весь экран, крупные слова выезжают снизу */
+[data-v="b"] .menu{inset:0;padding:calc(80px + env(safe-area-inset-top)) 20px calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;background:var(--bg);clip-path:circle(0 at calc(100% - 39px) calc(31px + env(safe-area-inset-top)));transition:clip-path .6s var(--ease),visibility 0s .6s}
+[data-v="b"].open .menu{clip-path:circle(150% at calc(100% - 39px) calc(31px + env(safe-area-inset-top)));transition:clip-path .8s var(--ease)}
+[data-v="b"] .label,[data-v="b"] .foot{display:none}
+[data-v="b"] li{overflow:hidden}
+[data-v="b"] li button{min-height:58px;padding-top:4px;font:700 clamp(31px,10vw,42px)/1.15 var(--head);text-transform:uppercase;color:#6f6f6f;transform:translateY(105%);transition:transform .5s var(--ease),color .2s}
+[data-v="b"].open li button{transform:none;transition:transform .7s var(--ease) calc(.12s + var(--i)*45ms),color .2s}
+[data-v="b"] li button[aria-current="true"]{color:var(--acc)}
+[data-v="b"] li button:active{color:var(--ink)}
+
+/* В — шторка снизу, всё под большим пальцем */
+[data-v="c"] .menu{left:0;right:0;bottom:0;padding:10px 12px calc(16px + env(safe-area-inset-bottom));background:#232323;border-radius:24px 24px 0 0;border-top:1px solid var(--line);transform:translateY(101%);transition:transform .5s var(--ease),visibility 0s .5s}
+[data-v="c"].open .menu{transform:none;transition:transform .6s var(--ease)}
+[data-v="c"].open .shade{opacity:.6;pointer-events:auto}
+[data-v="c"] .menu::before{content:"";display:block;width:36px;height:4px;border-radius:4px;background:#555;margin:0 auto 14px}
+[data-v="c"] .label,[data-v="c"] .foot{display:none}
+[data-v="c"] li button{min-height:52px;padding:0 14px;gap:14px;border-radius:999px;font:500 17px var(--body);transition:background .25s,color .25s}
+[data-v="c"] li button::before{content:attr(data-n);width:22px;font:500 14px var(--head);letter-spacing:.08em;color:var(--acc)}
+[data-v="c"] li button::after{content:"→";margin-left:auto;color:var(--dim)}
+[data-v="c"] li button[aria-current="true"],[data-v="c"] li button:active{background:var(--acc);color:var(--bg)}
+[data-v="c"] li button[aria-current="true"]::before,[data-v="c"] li button[aria-current="true"]::after,[data-v="c"] li button:active::before,[data-v="c"] li button:active::after{color:var(--bg)}
+
+/* переключатель вариантов */
+.pick{position:absolute;z-index:5;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(14,14,14,.94);border:1px solid var(--line);white-space:nowrap;transition:opacity .3s,visibility 0s}
+.open .pick{opacity:0;visibility:hidden}
+.pick button{min-height:44px;padding:0 18px;border-radius:999px;font:600 14px var(--body)}
+.pick button[aria-pressed="true"]{background:var(--acc);color:var(--bg)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="phone" data-v="a">
+  <div class="page"></div>
+  <div class="shade"></div>
+  <div class="bar"></div>
+  <button class="burger" type="button" aria-label="Меню" aria-expanded="false">
+    <svg class="m" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h14M4 11h14M4 16h9"/></svg>
+    <svg class="x" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l10 10M16 6L6 16"/></svg>
+  </button>
+  <nav class="menu" aria-label="Разделы">
+    <p class="label">Разделы</p>
+    <ol></ol>
+    <div class="foot"><a href="../index.html">Портфолио</a><a href="uspet2.html">Лонгрид</a></div>
+  </nav>
+  <div class="pick" role="group" aria-label="Вариант меню">
+    <button type="button" data-v="a" aria-pressed="true">А, как в видео</button>
+    <button type="button" data-v="b" aria-pressed="false">Б, экран</button>
+    <button type="button" data-v="c" aria-pressed="false">В, шторка</button>
+  </div>
+</div>
+<script>
+(function(){
+  var f=document.querySelector('.phone'),b=f.querySelector('.burger'),ol=f.querySelector('ol');
+  ol.innerHTML=['Статистика','Истории','Мнение','Тайм-менеджмент','Советы','Права','Вакансии'].map(function(t,i){
+    return '<li><button type="button" style="--i:'+i+'" data-n="0'+(i+1)+'" aria-current="'+(i===1)+'">'+t+'</button></li>'}).join('');
+  var items=[].slice.call(ol.querySelectorAll('button'));
+  function open(on){f.classList.toggle('open',on);b.setAttribute('aria-expanded',on)}
+  b.addEventListener('click',function(){open(!f.classList.contains('open'))});
+  f.querySelector('.shade').addEventListener('click',function(){open(false)});
+  items.forEach(function(x){x.addEventListener('click',function(){items.forEach(function(y){y.setAttribute('aria-current',y===x)});setTimeout(function(){open(false)},420)})});
+  var picks=[].slice.call(f.querySelectorAll('.pick button'));
+  function set(v){f.dataset.v=v;picks.forEach(function(p){p.setAttribute('aria-pressed',p.dataset.v===v)})}
+  picks.forEach(function(p){p.addEventListener('click',function(){set(p.dataset.v)})});
+  addEventListener('keydown',function(e){if(e.key==='Escape')open(false)});
+  var q=new URLSearchParams(location.search);if(/^[abc]$/.test(q.get('v')))set(q.get('v'));
+})();
+</script>
+</body>
+</html>

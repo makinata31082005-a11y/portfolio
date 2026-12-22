@@ -185,6 +185,7 @@ a{color:inherit;text-decoration:none}
 }
 /* телефон лежит боком: экран низкий, поэтому страницы прокручиваются, а мокап не сжимается под высоту */
 @media (max-height:500px) and (pointer:coarse){
+  .works{touch-action:pan-y pinch-zoom}
   .contact.on{overflow-y:auto;grid-template-rows:minmax(min-content,1fr) auto;gap:16px;padding-bottom:16px}
   .contact img{width:140px}.contact .stack{gap:8px}.contact figcaption{font-size:14px;line-height:20px;margin-top:8px!important}
   .case .site-frame.mob .site-win{width:250px}

@@ -176,6 +176,10 @@ p{margin:0 0 1em}
   [data-iv="idx"] .qi .ans>div{position:absolute;inset:0}
   [data-iv="idx"] .qi .ans .card{height:100%;max-height:none;box-sizing:border-box}
 }
+/* рамки под свечение за курсором (только компьютер): столбец вопросов одной плашкой, ответ и вкладки */
+[data-iv="idx"] .qa{position:relative}
+.qplate{position:absolute;inset:0;grid-column:1/2;grid-row:1/7;border-radius:16px;pointer-events:none;z-index:1}
+@media (min-width:901px){.tab{position:relative}.qi .ans>div{border-radius:var(--r)}}
 /* 1 · side by side: both people at once, no switching */
 [data-iv="duo"] .ivw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start}
 [data-iv="duo"] .person{grid-template-columns:minmax(0,1fr);gap:22px}
@@ -215,7 +219,7 @@ p{margin:0 0 1em}
 .tgrid::-webkit-scrollbar{display:none}
 .tgrid:focus-visible{outline:2px solid var(--acc);outline-offset:6px}
 .tgrid .tc{flex:0 0 340px;scroll-snap-align:start}
-.tnav{display:flex;justify-content:flex-end;gap:12px;margin-top:28px}
+.tnav{position:relative;z-index:2;display:flex;justify-content:flex-end;gap:12px;margin-top:28px}
 .tnav button{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--ink);background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:background .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease),opacity .2s,transform .12s var(--ease)}
 .tnav button:hover:not(:disabled){background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .tnav button:active:not(:disabled){transform:scale(.94)}
@@ -389,7 +393,8 @@ p{margin:0 0 1em}
 @keyframes glo-k{0%{opacity:0;animation-timing-function:cubic-bezier(.333,0,.667,1)}33.333%{opacity:1}66.666%{opacity:1}66.667%{opacity:0}100%{opacity:0}}
 @keyframes glo-w{0%{opacity:0}33.333%{opacity:0;animation-timing-function:cubic-bezier(.333,0,.667,1)}66.667%{opacity:1;animation-timing-function:cubic-bezier(.333,0,.667,1)}100%{opacity:0}}
 @keyframes glo-walk{0.00%{transform:translate(47.0%,42.1%)}2.08%{transform:translate(45.4%,49.2%)}4.17%{transform:translate(40.7%,48.9%)}6.25%{transform:translate(33.2%,41.1%)}8.33%{transform:translate(23.5%,27.0%)}10.42%{transform:translate(12.2%,8.9%)}12.50%{transform:translate(0.0%,-10.6%)}14.58%{transform:translate(-12.2%,-28.5%)}16.67%{transform:translate(-23.5%,-42.1%)}18.75%{transform:translate(-33.2%,-49.2%)}20.83%{transform:translate(-40.7%,-48.9%)}22.92%{transform:translate(-45.4%,-41.1%)}25.00%{transform:translate(-47.0%,-27.0%)}27.08%{transform:translate(-45.4%,-8.9%)}29.17%{transform:translate(-40.7%,10.6%)}31.25%{transform:translate(-33.2%,28.5%)}33.33%{transform:translate(-23.5%,42.1%)}35.42%{transform:translate(-12.2%,49.2%)}37.50%{transform:translate(-0.0%,48.9%)}39.58%{transform:translate(12.2%,41.1%)}41.67%{transform:translate(23.5%,27.0%)}43.75%{transform:translate(33.2%,8.9%)}45.83%{transform:translate(40.7%,-10.6%)}47.92%{transform:translate(45.4%,-28.5%)}50.00%{transform:translate(47.0%,-42.1%)}52.08%{transform:translate(45.4%,-49.2%)}54.17%{transform:translate(40.7%,-48.9%)}56.25%{transform:translate(33.2%,-41.1%)}58.33%{transform:translate(23.5%,-27.0%)}60.42%{transform:translate(12.2%,-8.9%)}62.50%{transform:translate(0.0%,10.6%)}64.58%{transform:translate(-12.2%,28.5%)}66.67%{transform:translate(-23.5%,42.1%)}68.75%{transform:translate(-33.2%,49.2%)}70.83%{transform:translate(-40.7%,48.9%)}72.92%{transform:translate(-45.4%,41.1%)}75.00%{transform:translate(-47.0%,27.0%)}77.08%{transform:translate(-45.4%,8.9%)}79.17%{transform:translate(-40.7%,-10.6%)}81.25%{transform:translate(-33.2%,-28.5%)}83.33%{transform:translate(-23.5%,-42.1%)}85.42%{transform:translate(-12.2%,-49.2%)}87.50%{transform:translate(-0.0%,-48.9%)}89.58%{transform:translate(12.2%,-41.1%)}91.67%{transform:translate(23.5%,-27.0%)}93.75%{transform:translate(33.2%,-8.9%)}95.83%{transform:translate(40.7%,10.6%)}97.92%{transform:translate(45.4%,28.5%)}100.00%{transform:translate(47.0%,42.1%)}}
-.tgrid{padding-top:16px;padding-bottom:20px;margin-top:-12px;margin-bottom:-12px}
+/* у ряда с прокруткой всё за краем обрезается: запас сверху и снизу, чтобы мягкое свечение карточек гасло само */
+.tgrid{padding-top:56px;padding-bottom:64px;margin-top:-52px;margin-bottom:-56px}
 [data-style="mine"] .calm .glo{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 .wavebox{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none;contain:strict}
@@ -547,7 +552,7 @@ main,.foot{position:relative;z-index:1}
 @media (max-width:900px) and (max-aspect-ratio:20/23){
   .hero{height:100vh;height:100svh;min-height:560px;max-height:none;display:flex;flex-direction:column;padding:0 20px}
   .hero .spl,.hero .hero3d{inset:0;height:100%}
-  .hstats{position:relative;inset:auto;order:1;margin:0;padding:calc(20px + env(safe-area-inset-top)) 0 0;border-top:0;pointer-events:none}
+  .hstats{position:relative;inset:auto;order:1;margin:0;padding:calc(66px + env(safe-area-inset-top)) 0 0;border-top:0;pointer-events:none}
   .hstats span{display:flex;flex-direction:column;gap:4px}
   .hero .cap,.hero .l{position:relative;inset:auto;order:3;width:auto;margin:auto 0 28px;pointer-events:none}
   .hero .r{display:none}
@@ -562,20 +567,19 @@ main,.foot{position:relative;z-index:1}
 .tiltask p{margin:0 0 20px;font:400 15px/1.5 var(--body);color:var(--dim)}
 .tiltask .row{display:flex;gap:10px}
 .tiltask .btn{flex:1}
-/* телефон: чёрная верхняя плашка с кнопкой оглавления. Уезжает при прокрутке вниз, возвращается при прокрутке вверх.
-   Окно оглавления — стекло, как карточки, с живой подсветкой края (.glo); у кнопки свечения нет */
+/* телефон: верхняя плашка всегда на месте — мягкий градиент, страница растворяется под ним. Кнопка оглавления в стиле стрелки
+   «наверх». Окно оглавления — стекло, как карточки, с живой подсветкой края (.glo) */
 .mbar,.mnav-b,.mnav-p{display:none}
 @media (max-width:900px){
   .nav{display:none!important}
-  .mbar{display:block;position:fixed;z-index:29;top:0;left:0;right:0;height:calc(62px + env(safe-area-inset-top));background:#0e0e0e;border-bottom:1px solid var(--line);
-    visibility:hidden;transform:translateY(-101%);transition:transform .3s var(--ease),visibility 0s .3s}
-  .mbar.show{visibility:visible;transform:none;transition:transform .3s var(--ease)}
+  .mbar{display:block;position:fixed;z-index:29;top:0;left:0;right:0;height:calc(88px + env(safe-area-inset-top));pointer-events:none;
+    background:linear-gradient(rgba(28,28,28,.92) 0,rgba(28,28,28,.82) 30%,rgba(28,28,28,.55) 55%,rgba(28,28,28,.22) 78%,rgba(28,28,28,0) 100%)}
   .mnav-b{display:grid;place-items:center;position:fixed;top:calc(12px + env(safe-area-inset-top));right:20px;z-index:31;width:38px;height:38px;padding:0;border-radius:50%;
-    border:1px solid var(--card-b);background:none;color:var(--ink);cursor:pointer;
-    -webkit-tap-highlight-color:transparent;visibility:hidden;transform:translateY(calc(-63px - env(safe-area-inset-top)));transition:transform .3s var(--ease),visibility 0s .3s,border-color .2s}
+    border:1.5px solid var(--acc);background:rgba(28,28,28,.88);color:var(--acc);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s var(--ease),border-color .2s,background .2s,color .2s}
+  .mnav-b:active{transform:scale(.94)}
   .mnav-b::after{content:"";position:absolute;inset:-5px}
   .mnav-b.show,.mnav-b[aria-expanded="true"]{visibility:visible;transform:none;transition:transform .3s var(--ease),border-color .2s}
-  .mnav-b[aria-expanded="true"]{border-color:transparent}
+  .mnav-b[aria-expanded="true"]{border-color:transparent;background:none;color:var(--ink)}
   .mnav-b svg{grid-area:1/1;width:18px;height:18px;transition:opacity .25s var(--ease),transform .4s var(--ease)}
   .mnav-b .x{opacity:0;transform:rotate(-90deg) scale(.6)}
   .mnav-b[aria-expanded="true"] .m{opacity:0;transform:rotate(90deg) scale(.6)}
@@ -596,7 +600,7 @@ main,.foot{position:relative;z-index:1}
   .mnav-p a:active span{color:var(--acc)}
   html.mnav-lock,html.mnav-lock body{overflow:hidden}
 }
-@media (max-width:900px) and (prefers-reduced-motion:reduce){.mnav-p,.mnav-p a,.mnav-b,.mbar{transition:none!important}}
+@media (max-width:900px) and (prefers-reduced-motion:reduce){.mnav-p,.mnav-p a,.mnav-b{transition:none!important}}
 </style>
 
 <nav class="nav" aria-label="Разделы">
@@ -843,19 +847,21 @@ main,.foot{position:relative;z-index:1}
 
   // nav: solid after the first screen, highlights the current block
   var nav=document.querySelector('.nav'),links=$('.nav a');
-  var up=document.querySelector('.up'),navT=0;
+  var up=document.querySelector('.up'),navT=0,byScroll=false,deskY=scrollY;
   // the menu shows when the pointer visits the top edge and fades out shortly after it leaves
   addEventListener('pointermove',function(e){if(!e.isTrusted||e.pointerType==='touch'||scrollY<innerHeight*.6)return;
     if(e.clientY<80||nav.matches(':hover')){clearTimeout(navT);navT=0;nav.classList.add('show')}
-    else if(nav.classList.contains('show')&&!navT)navT=setTimeout(function(){navT=0;nav.classList.remove('show')},700)},{passive:true});
-  document.documentElement.addEventListener('pointerleave',function(){if(!atTop)nav.classList.remove('show')});
+    else if(!byScroll&&nav.classList.contains('show')&&!navT)navT=setTimeout(function(){navT=0;nav.classList.remove('show')},700)},{passive:true});
+  document.documentElement.addEventListener('pointerleave',function(){if(!atTop&&!byScroll)nav.classList.remove('show')});
   var atTop=true,mobQ=matchMedia('(max-width: 900px)'),lastY=scrollY,secs=$('main .sec'),cur0=null;
   function onScroll(){if(!mobQ.matches)up.classList.toggle('show',scrollY>innerHeight*.8);
     if(mobQ.matches){
       // phones: the menu slides in when the page is scrolled up, and away when it is scrolled down or back on the first screen
       var dy=scrollY-lastY;if(Math.abs(dy)>6){if(scrollY<innerHeight*.6||dy>0)nav.classList.remove('show');else nav.classList.add('show');lastY=scrollY}
       atTop=scrollY<innerHeight*.6;if(atTop)nav.classList.remove('show');
-    }else{var t=scrollY<innerHeight*.6;if(t!==atTop){atTop=t;clearTimeout(navT);navT=0;nav.classList.toggle('show',t)}}
+    }else{var t=scrollY<innerHeight*.6;if(t!==atTop){atTop=t;clearTimeout(navT);navT=0;byScroll=false;nav.classList.toggle('show',t)}
+      // компьютер: прокрутка вверх возвращает меню первого экрана, прокрутка вниз убирает
+      var d=scrollY-deskY;if(Math.abs(d)>6){if(!atTop){byScroll=d<0;clearTimeout(navT);navT=0;nav.classList.toggle('show',byScroll)}deskY=scrollY}}
     }
   // the current block is the last one whose top has passed 40% of the screen; an IntersectionObserver tells which,
   // so scrolling no longer measures every section (that forced a layout on each scroll event)
@@ -995,24 +1001,23 @@ main,.foot{position:relative;z-index:1}
   var src=[].slice.call(document.querySelectorAll('.nav a'));
   ol.innerHTML=src.map(function(a,i){return '<li><a href="'+a.getAttribute('href')+'" style="--i:'+i+'"><b>'+String(i+1).padStart(2,'0')+'</b><span>'+a.textContent+'</span></a></li>'}).join('');
   var links=[].slice.call(ol.querySelectorAll('a'));
-  // плашка с кнопкой: вниз — уезжает, вверх — появляется, на первом экране её нет
-  var bar=document.querySelector('.mbar'),last=scrollY;
-  function bars(on){bar.classList.toggle('show',on);b.classList.toggle('show',on)}
-  function shown(){var y=Math.max(0,Math.min(scrollY,root.scrollHeight-innerHeight)),d=y-last;
-    if(y<innerHeight*.6){bars(false);last=y}else if(Math.abs(d)>6){bars(d<0);last=y}}
   function open(on){p.classList.toggle('open',on);b.setAttribute('aria-expanded',on);root.classList.toggle('mnav-lock',on);
     if(on){var cur=document.querySelector('.nav a.on'),h=cur&&cur.getAttribute('href');links.forEach(function(a){a.setAttribute('aria-current',a.getAttribute('href')===h?'true':'false')});setTimeout(function(){(links[0]||b).focus({preventScroll:true})},50)}
     else b.focus({preventScroll:true})}
   b.addEventListener('click',function(){open(!p.classList.contains('open'))});
   links.forEach(function(a){a.addEventListener('click',function(){open(false)})});
   addEventListener('keydown',function(e){if(e.key==='Escape'&&p.classList.contains('open')){open(false);b.focus()}});
-  addEventListener('scroll',shown,{passive:true});shown();
 })();
 </script>
 <script>
 // glow borders: each card gets the cursor in its own coordinates, so it also works inside the sideways row
 (function(){
   var cards=[].slice.call(document.querySelectorAll('.sc .face, .tc, .cc, .rc, .jc, .mnav-p'));
+  // интервью — только компьютер с мышкой: вкладки людей, столбец вопросов (общая рамка) и плашка ответа
+  if(matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine)').matches){
+    [].forEach.call(document.querySelectorAll('[data-iv="idx"] .qa'),function(qa){var f=document.createElement('span');f.className='qplate';f.setAttribute('aria-hidden','true');qa.appendChild(f);cards.push(f)});
+    cards=cards.concat([].slice.call(document.querySelectorAll('.tab, .qi .ans>div')));
+  }
   var glo=new Map();
   cards.forEach(function(c){var g=document.createElement('span');g.className='glo';g.setAttribute('aria-hidden','true');g.appendChild(document.createElement('i'));c.appendChild(g);glo.set(c,g)});
   // purple -> pink -> white across the screen width (the demo's yellow end is white here)

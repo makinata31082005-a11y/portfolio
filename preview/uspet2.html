@@ -567,40 +567,42 @@ main,.foot{position:relative;z-index:1}
 .tiltask p{margin:0 0 20px;font:400 15px/1.5 var(--body);color:var(--dim)}
 .tiltask .row{display:flex;gap:10px}
 .tiltask .btn{flex:1}
-/* телефон: верхняя плашка всегда на месте — мягкий градиент, страница растворяется под ним. Кнопка оглавления в стиле стрелки
-   «наверх». Окно оглавления — стекло, как карточки, с живой подсветкой края (.glo) */
-.mbar,.mnav-b,.mnav-p{display:none}
+/* телефон: верхняя плашка всегда на месте (на самом верху страницы прозрачная, чтобы не гасить цифры) — мягкий градиент, страница растворяется под ним. Кнопка оглавления в стиле стрелки
+   «наверх». Меню — панель справа,
+   страница отступает в скруглённую рамку */
+.mbar,.mnav-b,.mnav-p,.mveil{display:none}
 @media (max-width:900px){
   .nav{display:none!important}
-  .mbar{display:block;position:fixed;z-index:29;top:0;left:0;right:0;height:calc(88px + env(safe-area-inset-top));pointer-events:none;
-    background:linear-gradient(rgba(28,28,28,.92) 0,rgba(28,28,28,.82) 30%,rgba(28,28,28,.55) 55%,rgba(28,28,28,.22) 78%,rgba(28,28,28,0) 100%)}
+  .mbar{display:block;position:fixed;z-index:29;top:0;left:0;right:0;height:calc(124px + env(safe-area-inset-top));pointer-events:none;opacity:0;transition:opacity .3s var(--ease);
+    background:linear-gradient(rgba(28,28,28,.95) 0,rgba(28,28,28,.88) 38%,rgba(28,28,28,.62) 62%,rgba(28,28,28,.26) 82%,rgba(28,28,28,0) 100%)}
+  .mbar.show{opacity:1}
   .mnav-b{display:grid;place-items:center;position:fixed;top:calc(12px + env(safe-area-inset-top));right:20px;z-index:31;width:38px;height:38px;padding:0;border-radius:50%;
     border:1.5px solid var(--acc);background:rgba(28,28,28,.88);color:var(--acc);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s var(--ease),border-color .2s,background .2s,color .2s}
   .mnav-b:active{transform:scale(.94)}
   .mnav-b::after{content:"";position:absolute;inset:-5px}
   .mnav-b.show,.mnav-b[aria-expanded="true"]{visibility:visible;transform:none;transition:transform .3s var(--ease),border-color .2s}
-  .mnav-b[aria-expanded="true"]{border-color:transparent;background:none;color:var(--ink)}
+  .mnav-b[aria-expanded="true"]{border-color:transparent;background:none}
   .mnav-b svg{grid-area:1/1;width:18px;height:18px;transition:opacity .25s var(--ease),transform .4s var(--ease)}
   .mnav-b .x{opacity:0;transform:rotate(-90deg) scale(.6)}
   .mnav-b[aria-expanded="true"] .m{opacity:0;transform:rotate(90deg) scale(.6)}
   .mnav-b[aria-expanded="true"] .x{opacity:1;transform:none}
-  .mnav-p{display:flex;flex-direction:column;position:fixed;z-index:30;top:calc(6px + env(safe-area-inset-top));right:10px;left:10px;max-height:calc(100svh - 16px - env(safe-area-inset-top));
-    padding:10px 20px 18px;border-radius:var(--r);border:1px solid var(--card-b);background:rgba(16,16,16,.72);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
-    transform-origin:calc(100% - 29px) 25px;opacity:0;visibility:hidden;transform:scale(.4);transition:opacity .3s var(--ease),transform .45s var(--ease),visibility 0s .45s}
-  .mnav-p.open{opacity:1;visibility:visible;transform:none;transition:opacity .25s var(--ease),transform .45s var(--ease)}
-  .mnav-p .t{margin:0 0 18px;padding-right:56px;font:600 16px/30px var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
-  .mnav-p ol{list-style:none;margin:0;padding:0;overflow:auto;overscroll-behavior:contain;position:relative;z-index:5}
-  .mnav-p a{display:flex;align-items:baseline;gap:16px;padding:11px 2px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;
-    opacity:0;transform:translateY(10px);transition:opacity .3s var(--ease),transform .4s var(--ease),color .2s}
-  .mnav-p li:last-child a{border-bottom:0}
-  .mnav-p.open a{opacity:1;transform:none;transition-delay:calc(60ms + var(--i) * 35ms)}
-  .mnav-p a b{flex:none;width:28px;font:600 13px var(--wide);color:var(--acc)}
-  .mnav-p a span{font:700 30px/1.08 var(--head);text-transform:uppercase}
-  .mnav-p a[aria-current="true"] span{color:var(--acc)}
-  .mnav-p a:active span{color:var(--acc)}
+  .mveil{display:block;position:fixed;z-index:30;inset:0;border-radius:0;background:rgba(0,0,0,.5);box-shadow:0 0 0 100vmax #080506;opacity:0;visibility:hidden;
+    transition:inset .65s var(--ease),border-radius .65s var(--ease),opacity .4s var(--ease),visibility 0s .65s}
+  .mveil.open{inset:calc(10px + env(safe-area-inset-top)) 74% 10px 10px;border-radius:16px;opacity:1;visibility:visible;transition:inset .65s var(--ease),border-radius .65s var(--ease),opacity .3s var(--ease)}
+  .mnav-p{display:flex;flex-direction:column;position:fixed;z-index:30;top:0;bottom:0;right:0;width:74%;padding:calc(108px + env(safe-area-inset-top)) 18px 24px 22px;
+    transform:translateX(28px);opacity:0;visibility:hidden;transition:transform .6s var(--ease),opacity .3s var(--ease),visibility 0s .6s}
+  .mnav-p.open{transform:none;opacity:1;visibility:visible;transition:transform .7s var(--ease) .08s,opacity .5s var(--ease) .08s}
+  .mnav-p .t{margin:0 0 14px;font:600 12px var(--body);color:var(--dim)}
+  .mnav-p ol{list-style:none;margin:0;padding:0;min-height:0;overflow:auto;overscroll-behavior:contain}
+  .mnav-p ol a{display:flex;align-items:center;min-height:46px;font:700 23px/1.2 var(--body);color:var(--ink);text-decoration:none;transition:color .25s}
+  .mnav-p ol a::before{content:"—";width:0;overflow:hidden;opacity:0;transition:width .35s var(--ease),margin .35s var(--ease),opacity .25s}
+  .mnav-p ol a[aria-current="true"],.mnav-p ol a:active{color:var(--acc)}
+  .mnav-p ol a[aria-current="true"]::before,.mnav-p ol a:active::before{width:1em;margin-right:6px;opacity:1}
+  .mnav-p .f{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+  .mnav-p .f a{display:inline-flex;align-items:center;min-height:40px;font:700 15px var(--body);color:var(--ink);text-decoration:none}
   html.mnav-lock,html.mnav-lock body{overflow:hidden}
 }
-@media (max-width:900px) and (prefers-reduced-motion:reduce){.mnav-p,.mnav-p a,.mnav-b{transition:none!important}}
+@media (max-width:900px) and (prefers-reduced-motion:reduce){.mnav-p,.mnav-p a,.mnav-b,.mveil,.mbar{transition:none!important}}
 </style>
 
 <nav class="nav" aria-label="Разделы">
@@ -773,10 +775,12 @@ main,.foot{position:relative;z-index:1}
 </footer>
 <!-- телефон: оглавление по кнопке в правом верхнем углу -->
 <div class="mbar" aria-hidden="true"></div>
+<div class="mveil" aria-hidden="true"></div>
 <button class="mnav-b" type="button" aria-label="Оглавление" aria-expanded="false" aria-controls="mnav"><svg class="m" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h14M4 11h14M4 16h9"/></svg><svg class="x" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l10 10M16 6L6 16"/></svg></button>
 <nav class="mnav-p" id="mnav" aria-label="Оглавление">
-  <p class="t">Оглавление</p>
+  <p class="t">Разделы</p>
   <ol></ol>
+  <div class="f"><a href="../index.html">Портфолио</a></div>
 </nav>
 <a class="up" href="#top" aria-label="Наверх"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 17V3M5 8l5-5 5 5"/></svg></a>
 
@@ -999,9 +1003,13 @@ main,.foot{position:relative;z-index:1}
 (function(){
   var b=document.querySelector('.mnav-b'),p=document.getElementById('mnav'),ol=p.querySelector('ol'),root=document.documentElement;
   var src=[].slice.call(document.querySelectorAll('.nav a'));
-  ol.innerHTML=src.map(function(a,i){return '<li><a href="'+a.getAttribute('href')+'" style="--i:'+i+'"><b>'+String(i+1).padStart(2,'0')+'</b><span>'+a.textContent+'</span></a></li>'}).join('');
+  ol.innerHTML=src.map(function(a,i){return '<li><a href="'+a.getAttribute('href')+'">'+a.textContent+'</a></li>'}).join('');
   var links=[].slice.call(ol.querySelectorAll('a'));
-  function open(on){p.classList.toggle('open',on);b.setAttribute('aria-expanded',on);root.classList.toggle('mnav-lock',on);
+  var veil=document.querySelector('.mveil'),bar=document.querySelector('.mbar');
+  veil.addEventListener('click',function(){open(false)});
+  function top_(){bar.classList.toggle('show',scrollY>40)}
+  addEventListener('scroll',top_,{passive:true});top_();
+  function open(on){p.classList.toggle('open',on);veil.classList.toggle('open',on);b.setAttribute('aria-expanded',on);root.classList.toggle('mnav-lock',on);
     if(on){var cur=document.querySelector('.nav a.on'),h=cur&&cur.getAttribute('href');links.forEach(function(a){a.setAttribute('aria-current',a.getAttribute('href')===h?'true':'false')});setTimeout(function(){(links[0]||b).focus({preventScroll:true})},50)}
     else b.focus({preventScroll:true})}
   b.addEventListener('click',function(){open(!p.classList.contains('open'))});
@@ -1012,7 +1020,7 @@ main,.foot{position:relative;z-index:1}
 <script>
 // glow borders: each card gets the cursor in its own coordinates, so it also works inside the sideways row
 (function(){
-  var cards=[].slice.call(document.querySelectorAll('.sc .face, .tc, .cc, .rc, .jc, .mnav-p'));
+  var cards=[].slice.call(document.querySelectorAll('.sc .face, .tc, .cc, .rc, .jc'));
   // интервью — только компьютер с мышкой: вкладки людей, столбец вопросов (общая рамка) и плашка ответа
   if(matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine)').matches){
     [].forEach.call(document.querySelectorAll('[data-iv="idx"] .qa'),function(qa){var f=document.createElement('span');f.className='qplate';f.setAttribute('aria-hidden','true');qa.appendChild(f);cards.push(f)});

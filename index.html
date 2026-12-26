@@ -46,9 +46,7 @@ a{color:inherit;text-decoration:none}
 @media (prefers-reduced-motion:reduce){.trail{display:none}}
 /* на телефоне курсора нет: шлейф тянется за пальцем, поэтому страница не перехватывает жест (щипок для увеличения остаётся) */
 @media (pointer:coarse){.works{touch-action:pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-  .works a{-webkit-user-drag:none}
-  /* фото идут под названиями сами, поэтому у букв мягкий ореол цвета фона, чтобы они читались */
-  .works li a{text-shadow:0 0 4px var(--paper),0 0 10px var(--paper),0 0 18px var(--paper)}}
+  .works a{-webkit-user-drag:none}}
 @media (max-width:760px){.works li sup{display:none}}
 
 /* кейс (Esther Ramon): сначала одно название по центру, потом оно уезжает в левый верхний угол,
@@ -260,7 +258,7 @@ GALLERY.forEach(([i])=>new Image().src=`gallery/g-${i}.jpg`);
 const page=document.getElementById("artworks");let lx=0,ly=0,n=0;
 const drop=(x,y)=>{
   const [i,gw,gh]=GALLERY[n%GALLERY.length],d=document.createElement("img");
-  d.className="trail";d.src=`gallery/g-${i}.jpg`;d.alt="";const k=matchMedia("(pointer:coarse)").matches?1.25:1;d.width=gw*k;d.height=gh*k;d.style.left=x+"px";d.style.top=y+"px";
+  d.className="trail";d.src=`gallery/g-${i}.jpg`;d.alt="";const k=matchMedia("(pointer:coarse)").matches?.7:1;d.width=gw*k;d.height=gh*k;d.style.left=x+"px";d.style.top=y+"px";
   d.style.setProperty("--r","0deg");n++;
   page.append(d);d.addEventListener("animationend",()=>d.remove());
 };
@@ -282,8 +280,8 @@ function playAuto(wait=250){
   auto=[setTimeout(step,wait)];
 }
 page.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")return;stopAuto();lx=e.clientX;ly=e.clientY;drop(lx,ly)});
-// палец убрали — через полторы секунды шлейф снова идёт сам
-for(const t of ["pointerup","pointercancel"])page.addEventListener(t,e=>{if(e.pointerType!=="mouse"&&page.classList.contains("on"))playAuto(1500)});
+// палец убрали — шлейф сразу снова идёт сам
+for(const t of ["pointerup","pointercancel"])page.addEventListener(t,e=>{if(e.pointerType!=="mouse"&&page.classList.contains("on"))playAuto(120)});
 let timer;
 // задняя обложка журнала — тёмная плашка с подписью
 const plate=t=>{const c=document.createElement("canvas");c.width=620;c.height=877;const x=c.getContext("2d");

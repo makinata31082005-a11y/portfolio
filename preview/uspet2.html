@@ -592,14 +592,14 @@ main,.foot{position:relative;z-index:1}
   .mnav-p{display:flex;flex-direction:column;position:fixed;z-index:30;top:0;bottom:0;right:0;width:74%;padding:calc(108px + env(safe-area-inset-top)) 18px 24px 22px;
     transform:translateX(28px);opacity:0;visibility:hidden;transition:transform .6s var(--ease),opacity .3s var(--ease),visibility 0s .6s}
   .mnav-p.open{transform:none;opacity:1;visibility:visible;transition:transform .7s var(--ease) .08s,opacity .5s var(--ease) .08s}
-  .mnav-p .t{margin:0 0 14px;font:600 12px var(--body);color:var(--dim)}
+  .mnav-p .t{margin:0 0 14px;font:300 17px var(--body);color:var(--dim)}
   .mnav-p ol{list-style:none;margin:0;padding:0;min-height:0;overflow:auto;overscroll-behavior:contain}
   .mnav-p ol a{display:flex;align-items:center;min-height:46px;font:700 23px/1.2 var(--body);color:var(--ink);text-decoration:none;transition:color .25s}
   .mnav-p ol a::before{content:"—";width:0;overflow:hidden;opacity:0;transition:width .35s var(--ease),margin .35s var(--ease),opacity .25s}
   .mnav-p ol a[aria-current="true"],.mnav-p ol a:active{color:var(--acc)}
   .mnav-p ol a[aria-current="true"]::before,.mnav-p ol a:active::before{width:1em;margin-right:6px;opacity:1}
   .mnav-p .f{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
-  .mnav-p .f a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font:300 18px var(--body);color:var(--ink);text-decoration:none}
+  .mnav-p .f a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font:300 17px var(--body);color:var(--ink);text-decoration:none}
   html.mnav-lock,html.mnav-lock body{overflow:hidden}
 }
 @media (max-width:900px) and (prefers-reduced-motion:reduce){.mnav-p,.mnav-p a,.mnav-b,.mveil,.mbar{transition:none!important}}

@@ -46,7 +46,9 @@ a{color:inherit;text-decoration:none}
 @media (prefers-reduced-motion:reduce){.trail{display:none}}
 /* на телефоне курсора нет: шлейф тянется за пальцем, поэтому страница не перехватывает жест (щипок для увеличения остаётся) */
 @media (pointer:coarse){.works{touch-action:pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-  .works a{-webkit-user-drag:none}}
+  .works a{-webkit-user-drag:none}
+  /* фото идут под названиями сами, поэтому у букв мягкий ореол цвета фона, чтобы они читались */
+  .works li a{text-shadow:0 0 4px var(--paper),0 0 10px var(--paper),0 0 18px var(--paper)}}
 @media (max-width:760px){.works li sup{display:none}}
 
 /* кейс (Esther Ramon): сначала одно название по центру, потом оно уезжает в левый верхний угол,
@@ -256,9 +258,9 @@ langReady=false;setLang(lang);langReady=true;
 const GALLERY=[[1,120,170],[2,120,170],[3,120,168],[4,120,170],[5,120,162],[6,212,150]];
 GALLERY.forEach(([i])=>new Image().src=`gallery/g-${i}.jpg`);
 const page=document.getElementById("artworks");let lx=0,ly=0,n=0;
-const drop=(x,y,max=Infinity)=>{
+const drop=(x,y)=>{
   const [i,gw,gh]=GALLERY[n%GALLERY.length],d=document.createElement("img");
-  d.className="trail";d.src=`gallery/g-${i}.jpg`;d.alt="";const k=Math.min(1,max/gh);d.width=gw*k;d.height=gh*k;d.style.left=x+"px";d.style.top=y+"px";
+  d.className="trail";d.src=`gallery/g-${i}.jpg`;d.alt="";const k=matchMedia("(pointer:coarse)").matches?1.25:1;d.width=gw*k;d.height=gh*k;d.style.left=x+"px";d.style.top=y+"px";
   d.style.setProperty("--r","0deg");n++;
   page.append(d);d.addEventListener("animationend",()=>d.remove());
 };
@@ -266,27 +268,22 @@ const move=e=>{
   if(Math.hypot(e.clientX-lx,e.clientY-ly)<(e.pointerType==="mouse"?56:44))return;lx=e.clientX;ly=e.clientY;drop(lx,ly);
 };
 page.addEventListener("pointermove",move);
-// палец: первое фото сразу под касанием; любое касание прерывает вступление
-page.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")return;stopIntro();lx=e.clientX;ly=e.clientY;drop(lx,ly)});
-// вступление на телефоне: при открытии Artworks фото сами проходят волной над списком и под ним, чтобы названия читались
-let intro=[];
-function stopIntro(){intro.forEach(clearTimeout);intro=[]}
-function playIntro(){
-  stopIntro();
-  // в горизонтальном телефоне над и под списком нет места, там только палец
-  if(!matchMedia("(pointer:coarse)").matches||matchMedia("(prefers-reduced-motion:reduce)").matches||innerHeight<500)return;
-  intro.push(setTimeout(()=>{
-    // волна идёт только в свободном месте: фото уменьшаются под его высоту, чтобы не заезжать на шапку и названия
-    const a=page.getBoundingClientRect(),l=document.getElementById("list").getBoundingClientRect(),K=6;
-    let t=0;
-    [[a.top,l.top],[l.bottom,a.bottom]].forEach(([from,to],row)=>{
-      const room=to-from,h=Math.min(170,room-8);if(h<64)return;
-      const amp=Math.min(40,(room-h)/2);
-      for(let k=0;k<K;k++){const u=k/(K-1),x=a.left+a.width*(.16+.68*(row?1-u:u)),y=(from+to)/2+Math.sin(u*Math.PI*2)*amp;
-        intro.push(setTimeout(()=>drop(x,y,h),t++*240))}
-    });
-  },350));
+// на телефоне шлейф идёт сам по кругу, как будто по странице водят курсором; палец забирает его себе
+let auto=[],phase=0;
+function stopAuto(){auto.forEach(clearTimeout);auto=[]}
+function playAuto(wait=250){
+  stopAuto();
+  if(!matchMedia("(pointer:coarse)").matches||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const step=()=>{
+    if(!document.hidden){const a=page.getBoundingClientRect();phase+=.3;
+      drop(a.left+a.width*(.5+.34*Math.sin(phase)),a.top+a.height*(.5+.36*Math.sin(phase*.57+4)))}
+    auto=[setTimeout(step,210)];
+  };
+  auto=[setTimeout(step,wait)];
 }
+page.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")return;stopAuto();lx=e.clientX;ly=e.clientY;drop(lx,ly)});
+// палец убрали — через полторы секунды шлейф снова идёт сам
+for(const t of ["pointerup","pointercancel"])page.addEventListener(t,e=>{if(e.pointerType!=="mouse"&&page.classList.contains("on"))playAuto(1500)});
 let timer;
 // задняя обложка журнала — тёмная плашка с подписью
 const plate=t=>{const c=document.createElement("canvas");c.width=620;c.height=877;const x=c.getContext("2d");
@@ -467,7 +464,7 @@ function route(){media.classList.remove("full");const h=location.hash,m=h.match(
     timer=setTimeout(()=>c.classList.add("settled"),900)}
   // фото шлейфа не должны оставаться на скрытой странице
   page.querySelectorAll(".trail").forEach(d=>d.remove());
-  if(id==="artworks")playIntro();else stopIntro();
+  if(id==="artworks")playAuto();else stopAuto();
   scrollTo(0,0)}
 addEventListener("hashchange",route);route();
 

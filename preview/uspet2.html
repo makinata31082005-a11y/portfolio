@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="fig/fig-gl.js?v=6">
 <link rel="preload" href="fig/fig.bin" as="fetch" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Unbounded:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Oswald:wght@500;600;700&family=Unbounded:wght@400;500;600;700&display=swap">
 <style>
 /* Одна система для всех блоков: тёмный фон, Oswald в заголовках, Unbounded в акцентах, Manrope в тексте.
    data-style: 3d (мои фигуры + стеклянные карточки) | mine (твои хромовые фигуры, булавки, серые карточки)
@@ -123,8 +123,7 @@ p{margin:0 0 1em}
 
 /* 03/04 people (students and teachers use one component) */
 .tabs{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:40px}
-.tab{display:flex;align-items:center;gap:14px;padding:8px 22px 8px 8px;border-radius:999px;border:1px solid var(--card-b);background:var(--card);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);cursor:pointer;text-align:left}
-.tab img{width:52px;height:52px;border-radius:50%;object-fit:cover;filter:grayscale(1)}
+.tab{display:flex;align-items:center;padding:12px 28px;border-radius:999px;border:1px solid var(--card-b);background:var(--card);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);cursor:pointer;text-align:left}
 .tab b{display:block;font:600 13px/1.3 var(--wide);text-transform:uppercase}
 .tab span{display:block;font-size:13px;color:var(--dim);line-height:1.3}
 .tab[aria-selected="true"]{border-color:var(--acc);background:rgba(255,255,255,.1)}
@@ -302,16 +301,16 @@ p{margin:0 0 1em}
 .up svg{width:22px;height:22px}
 
 @media (max-width:900px){
-  :root{--gut:20px}
+  :root{--gut:28px}
   body{font-size:16px}
   .sec{padding:84px 0 80px}
   .sh{margin-bottom:40px}.sh h2{font-size:clamp(30px,8.2vw,48px)}.sh p{font-size:16px}
   .stat .lead{font-size:18px}.glabel{font-size:19px}
   .nav{display:none}
   .hero{max-height:none}
-  .hero .cap{left:20px;right:20px;width:auto;text-align:left;font-size:13px;line-height:1.5}
+  .hero .cap{left:var(--gut);right:var(--gut);width:auto;text-align:left;font-size:13px;line-height:1.5}
   .hero .l{top:58%;bottom:auto}.hero .r{bottom:52px}
-  .hstats{top:64px;bottom:auto;left:20px;right:20px;gap:12px;justify-content:space-between;flex-wrap:nowrap}
+  .hstats{top:64px;bottom:auto;left:var(--gut);right:var(--gut);gap:12px;justify-content:space-between;flex-wrap:nowrap}
   .hstats span{flex-direction:column;gap:4px;font-size:11px;letter-spacing:.08em}
   .hstats b{font-size:17px}
   .hero h1{top:40%}
@@ -339,7 +338,7 @@ p{margin:0 0 1em}
   [data-iv="idx"] .qi.open .ans{display:block;margin-bottom:12px}
   [data-iv="idx"] .qi .ans .card{max-height:none;padding:20px}
   .seek{font-size:15px;padding:12px 18px;margin-bottom:24px}
-  .up{right:16px;bottom:16px;width:46px;height:46px}
+  .up{right:var(--gut);bottom:16px;width:46px;height:46px}
   .foot{padding-bottom:78px}
   .foot .fr{grid-template-columns:minmax(0,1fr)}
 }
@@ -500,6 +499,7 @@ main,.foot{position:relative;z-index:1}
   .btn{font-size:16px}
   .sc .front::before,[data-iv="idx"] .qi>button::before{font-size:14px}
   .tab b{font-size:13px}.tab span{font-size:14px}
+  .tabs{flex-direction:column;align-items:stretch;gap:10px}.tab{padding:13px 24px}
   .foot,.foot .fr,.foot .fr b{font-size:14px}.foot .fc{font-size:12px}
   .hstats{bottom:76px}.hero .r{bottom:148px}.hero .l{bottom:240px}
   [data-iv="idx"] .qa{row-gap:8px}
@@ -550,7 +550,7 @@ main,.foot{position:relative;z-index:1}
 /* телефон вертикально (вариант А): цифры наверху без линии, «О проекте» внизу, фигура и название по центру
    свободного места между ними; холст на весь экран, поэтому фигура не обрезается; автор — только в подвале */
 @media (max-width:900px) and (max-aspect-ratio:20/23){
-  .hero{height:100vh;height:100svh;min-height:560px;max-height:none;display:flex;flex-direction:column;padding:0 20px}
+  .hero{height:100vh;height:100svh;min-height:560px;max-height:none;display:flex;flex-direction:column;padding:0 var(--gut)}
   .hero .spl,.hero .hero3d{inset:0;height:100%}
   .hstats{position:relative;inset:auto;order:1;margin:0;padding:calc(66px + env(safe-area-inset-top)) 0 0;border-top:0;pointer-events:none}
   .hstats span{display:flex;flex-direction:column;gap:4px}
@@ -576,7 +576,7 @@ main,.foot{position:relative;z-index:1}
   .mbar{display:block;position:fixed;z-index:29;top:0;left:0;right:0;height:calc(124px + env(safe-area-inset-top));pointer-events:none;opacity:0;transition:opacity .3s var(--ease);
     background:linear-gradient(rgba(28,28,28,.95) 0,rgba(28,28,28,.88) 38%,rgba(28,28,28,.62) 62%,rgba(28,28,28,.26) 82%,rgba(28,28,28,0) 100%)}
   .mbar.show{opacity:1}
-  .mnav-b{display:grid;place-items:center;position:fixed;top:calc(12px + env(safe-area-inset-top));right:20px;z-index:31;width:38px;height:38px;padding:0;border-radius:50%;
+  .mnav-b{display:grid;place-items:center;position:fixed;top:calc(12px + env(safe-area-inset-top));right:var(--gut);z-index:31;width:38px;height:38px;padding:0;border-radius:50%;
     border:1.5px solid var(--acc);background:rgba(28,28,28,.88);color:var(--acc);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s var(--ease),border-color .2s,background .2s,color .2s}
   .mnav-b:active{transform:scale(.94)}
   .mnav-b::after{content:"";position:absolute;inset:-5px}
@@ -599,7 +599,7 @@ main,.foot{position:relative;z-index:1}
   .mnav-p ol a[aria-current="true"],.mnav-p ol a:active{color:var(--acc)}
   .mnav-p ol a[aria-current="true"]::before,.mnav-p ol a:active::before{width:1em;margin-right:6px;opacity:1}
   .mnav-p .f{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
-  .mnav-p .f a{display:inline-flex;align-items:center;min-height:40px;font:700 15px var(--body);color:var(--ink);text-decoration:none}
+  .mnav-p .f a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font:300 18px var(--body);color:var(--ink);text-decoration:none}
   html.mnav-lock,html.mnav-lock body{overflow:hidden}
 }
 @media (max-width:900px) and (prefers-reduced-motion:reduce){.mnav-p,.mnav-p a,.mnav-b,.mveil,.mbar{transition:none!important}}
@@ -642,8 +642,8 @@ main,.foot{position:relative;z-index:1}
   <div class="in">
     <header class="sh"><h2>Истории выживания</h2><p>интервью со студентами</p></header>
     <div class="tabs" role="tablist" aria-label="Студенты">
-      <button class="tab" role="tab" aria-selected="true" aria-controls="p-liza" id="t-liza"><img loading="lazy" decoding="async" src="img/liza.webp" alt=""><span><b>Елизавета Савоськина</b><span>студентка 2 курса</span></span></button>
-      <button class="tab" role="tab" aria-selected="false" aria-controls="p-pavel" id="t-pavel"><img loading="lazy" decoding="async" src="img/pavel.webp" alt=""><span><b>Павел Шлёнский</b><span>студент 2 курса</span></span></button>
+      <button class="tab" role="tab" aria-selected="true" aria-controls="p-liza" id="t-liza"><span><b>Елизавета Савоськина</b><span>студентка 2 курса</span></span></button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-pavel" id="t-pavel"><span><b>Павел Шлёнский</b><span>студент 2 курса</span></span></button>
     </div>
     <div class="person" role="tabpanel" id="p-liza" aria-labelledby="t-liza">
       <div class="ph"><img loading="lazy" decoding="async" src="img/liza.webp" alt="Елизавета Савоськина"><div><b>Елизавета Савоськина</b><span>студентка 2 курса</span></div></div>
@@ -671,8 +671,8 @@ main,.foot{position:relative;z-index:1}
   <div class="in">
     <header class="sh"><h2>Сидеть на двух стульях</h2><p>мнение преподавателей</p></header>
     <div class="tabs" role="tablist" aria-label="Преподаватели">
-      <button class="tab" role="tab" aria-selected="true" aria-controls="p-rybin" id="t-rybin"><img loading="lazy" decoding="async" src="img/rybin.webp" alt=""><span><b>Рыбин Артем Алексеевич</b><span>преподаватель СПбГУП</span></span></button>
-      <button class="tab" role="tab" aria-selected="false" aria-controls="p-suh" id="t-suh"><img loading="lazy" decoding="async" src="img/suhotina.webp" alt=""><span><b>Сухотина Ирина Анатольевна</b><span>преподаватель СПбГУП</span></span></button>
+      <button class="tab" role="tab" aria-selected="true" aria-controls="p-rybin" id="t-rybin"><span><b>Рыбин Артем Алексеевич</b><span>преподаватель СПбГУП</span></span></button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-suh" id="t-suh"><span><b>Сухотина Ирина Анатольевна</b><span>преподаватель СПбГУП</span></span></button>
     </div>
     <div class="person" role="tabpanel" id="p-rybin" aria-labelledby="t-rybin">
       <div class="ph"><img loading="lazy" decoding="async" src="img/rybin.webp" alt="Рыбин Артем Алексеевич"><div><b>Рыбин Артем Алексеевич</b><span>преподаватель СПбГУП</span></div></div>
@@ -780,7 +780,7 @@ main,.foot{position:relative;z-index:1}
 <nav class="mnav-p" id="mnav" aria-label="Оглавление">
   <p class="t">Разделы</p>
   <ol></ol>
-  <div class="f"><a href="../index.html">Портфолио</a></div>
+  <div class="f"><a href="../index.html">Портфолио<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12 12 2M4 2h8v8"/></svg></a></div>
 </nav>
 <a class="up" href="#top" aria-label="Наверх"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 17V3M5 8l5-5 5 5"/></svg></a>
 
